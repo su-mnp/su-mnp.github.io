@@ -299,6 +299,62 @@
       } };
     },
 
+    // Proposition apprise : un flot déforme une gaussienne, les marcheurs se répartissent entre les deux modes.
+    flot(d) {
+      const PAR_S = 6, fin = (d.NT - 1) / PAR_S, dens = octets(d.densite), fond = document.createElement("canvas");
+      fond.width = 120; fond.height = 60;
+      const fc = fond.getContext("2d"), pix = fc.createImageData(120, 60);
+      for (let i = 0; i < 7200; i++) {
+        const a = Math.pow(dens[i] / 255, 0.6) * 0.62;
+        pix.data[4 * i] = 255 - a * 125; pix.data[4 * i + 1] = 255 - a * 112; pix.data[4 * i + 2] = 255 - a * 100; pix.data[4 * i + 3] = 255;
+      }
+      fc.putImageData(pix, 0, 0);
+      const vues = [["loi proposée", octets(d.flot), 200, BLEU, 1.3], ["marcheurs", octets(d.marcheurs), 100, ORANGE, 1.9]];
+      return { duree: fin + 2, fixe: fin, dessine(g, t) {
+        const s = Math.min(t * PAR_S, d.NT - 1), f = Math.floor(s), e = Math.min(f + 1, d.NT - 1);
+        g.fillStyle = "#ffffff"; g.fillRect(0, 0, L, H);
+        g.font = "12px sans-serif"; g.textAlign = "center"; g.textBaseline = "alphabetic";
+        vues.forEach(([nom, v, n, couleur, r], k) => {
+          const x0 = 6 + k * 208, l = 200, h = 122, w = k ? 0 : s - f;   // les marcheurs sautent, la loi se déforme
+          g.save(); g.beginPath(); g.rect(x0, 22, l, h); g.clip();
+          g.drawImage(fond, x0, 33, l, 100);
+          g.globalAlpha = 0.7;
+          for (let i = 0; i < n; i++) {
+            const p = (c) => (v[2 * (f * n + i) + c] * (1 - w) + v[2 * (e * n + i) + c] * w) / 255;
+            disque(g, x0 + p(0) * l, 33 + (1 - p(1)) * 100, r, couleur);
+          }
+          g.restore();
+          g.fillStyle = ENCRE; g.fillText(nom, x0 + l / 2, 15);
+        });
+      } };
+    },
+
+    // Coefficients de transport : douze marches vues avec un recul croissant.
+    transport(d) {
+      const o = octets(d.traj), T = d.temps, W = 12, X = new Int16Array(T.length * W), fin = 9;
+      for (let i = 0; i < X.length; i++) X[i] = (o[2 * i] | (o[2 * i + 1] << 8)) << 16 >> 16;
+      return { duree: fin + 2, fixe: fin, dessine(g, t) {
+        const n = 10 * Math.pow(1e4, Math.min(t / fin, 1)), demi = 14 + 3.1 * Math.sqrt(2 * d.D * n), Y = (x) => H / 2 - ((x - 8) / demi) * (H / 2);
+        g.fillStyle = "#ffffff"; g.fillRect(0, 0, L, H);
+        g.fillStyle = "#edf0f3";
+        for (let k = Math.floor((8 - demi) / d.L) - 1; k <= Math.ceil((8 + demi) / d.L); k++) g.fillRect(0, Y(k * d.L + 13.5), L, Y(k * d.L + 2.5) - Y(k * d.L + 13.5));
+        g.lineWidth = 1.2; g.globalAlpha = 0.65;
+        for (let j = 0; j < W; j++) {
+          g.strokeStyle = j % 3 ? BLEU : ORANGE; g.beginPath(); g.moveTo(0, Y(X[j]));
+          let dernier = X[j];
+          for (let i = 1; i < T.length && T[i] <= n; i++) { const px = (T[i] / n) * L; g.lineTo(px, Y(dernier)); dernier = X[i * W + j]; g.lineTo(px, Y(dernier)); }
+          g.lineTo(L, Y(dernier)); g.stroke();
+        }
+        g.globalAlpha = 1; g.strokeStyle = ENCRE; g.lineWidth = 1.4; g.setLineDash([5, 4]);
+        for (const e of [-1, 1]) {
+          g.beginPath();
+          for (let i = 0; i <= 80; i++) { const px = (i / 80) * L, py = Y(8 + e * 2 * Math.sqrt(2 * d.D * n * i / 80)); if (i) g.lineTo(px, py); else g.moveTo(px, py); }
+          g.stroke();
+        }
+        g.setLineDash([]);
+      } };
+    },
+
     // Couplage par le passé : marches couplées (mêmes aléas) sur {0, ..., K}, issues de tous les états au
     // temps -T ; tant qu'elles n'ont pas fusionné au temps 0, on repart de deux fois plus loin.
     couplage() {

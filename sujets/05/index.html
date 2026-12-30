@@ -1722,11 +1722,125 @@
     }, depart("gd"));
   }
 
+  // 10. Loi de proposition apprise par un flot normalisant -----------------------------------------
+  function flot(racine, d) {
+    const NT = d.its.length, L = 720, H = 424, l = 344, h = 172;
+    const ctx = toile(racine, L, H, "Animation : un flot normalisant apprend une loi à deux modes, et les marcheurs s'y répartissent.");
+    legende(racine, [[SYMB.trait(COUL.enkf), "avec le flot"], [SYMB.trait(COUL.pf), "mouvements locaux seuls"], [SYMB.trait(COUL.encre2, true), "valeur exacte, 2/3"]]);
+    const nuages = { flot: octets(d.flot), marcheurs: octets(d.marcheurs), seuls: octets(d.seuls) };
+    const dens = octets(d.densite), fond = document.createElement("canvas");
+    fond.width = 120; fond.height = 60;
+    const fc = fond.getContext("2d"), pix = fc.createImageData(120, 60);
+    for (let i = 0; i < 7200; i++) {
+      const a = Math.pow(dens[i] / 255, 0.6) * 0.62;
+      pix.data[4 * i] = 255 - a * 125; pix.data[4 * i + 1] = 255 - a * 112; pix.data[4 * i + 2] = 255 - a * 100; pix.data[4 * i + 3] = 255;
+    }
+    fc.putImageData(pix, 0, 0);
+    function vue(x, y, titre, couleur, nom, n, s, r, parts) {
+      const g = { x, y, L: l, H: h }, v = nuages[nom], f = Math.min(Math.floor(s), NT - 1), e = nom === "flot" ? Math.min(f + 1, NT - 1) : f, w = s - f;
+      cadre(ctx, g, titre, couleur);
+      ctx.save(); ctx.beginPath(); ctx.rect(x + 1, y + 1, l - 2, h - 2); ctx.clip();
+      ctx.imageSmoothingEnabled = true; ctx.drawImage(fond, x, y, l, h);
+      ctx.fillStyle = couleur; ctx.globalAlpha = 0.65;
+      let droite = 0;
+      for (let i = 0; i < n; i++) {
+        const p = (c) => (v[2 * (f * n + i) + c] * (1 - w) + v[2 * (e * n + i) + c] * w) / 255;
+        if (p(0) > 0.5) droite++;
+        ctx.beginPath(); ctx.arc(x + p(0) * l, y + (1 - p(1)) * h, r, 0, 2 * Math.PI); ctx.fill();
+      }
+      ctx.restore();
+      if (parts) {
+        texte(ctx, Math.round(100 - (100 * droite) / n) + " %", x + 8, y + h - 8, { taille: 13 });
+        texte(ctx, Math.round((100 * droite) / n) + " %", x + l - 8, y + h - 8, { taille: 13, alignement: "right" });
+      }
+    }
+    const exact = d.its.map(() => 2 / 3);
+    lecteur(racine, NT, 6, function (s) {
+      const f = Math.min(Math.floor(s), NT - 1);
+      ctx.clearRect(0, 0, L, H);
+      vue(8, 26, "Loi proposée par le flot", COUL.enkf, "flot", d.m, s, 1.7, false);
+      vue(368, 26, "Marcheurs, avec le flot", COUL.enkf, "marcheurs", d.n, f, 2.6, true);
+      vue(8, 236, "Marcheurs, mouvements locaux seuls", COUL.pf, "seuls", d.n, f, 2.6, true);
+      bande(ctx, { x: 412, y: 246, L: 300, H: 136 }, {
+        n: NT, ymin: 0.4, ymax: 0.8, curseur: f, graduations: [[0.4, "40 %"], [0.5, "50 %"], [0.6, "60 %"], [0.7, "70 %"], [0.8, "80 %"]],
+        series: [{ v: exact, couleur: COUL.encre2, tirets: true }, { v: d.fd_local, couleur: COUL.pf }, { v: d.fd, couleur: COUL.enkf }],
+        titre: "Part des marcheurs à droite", abscisse: "itérations",
+      });
+      return "Itération " + milliers(d.its[f]) + ". Propositions du flot acceptées : " + Math.round(100 * d.acc[f]) + " %.";
+    }, depart("fl"));
+  }
+
+  // 11. Coefficients de transport : Einstein et Green-Kubo ------------------------------------------
+  function transport(racine, d) {
+    const NT = d.ns.length, L = 720, H = 430, W = 12;
+    const ctx = toile(racine, L, H, "Animation : des marches dans un potentiel périodique, vues avec un recul croissant, et deux estimations du coefficient de diffusion.");
+    legende(racine, [[SYMB.trait(COUL.pf), "Einstein"], [SYMB.trait(COUL.enkf), "Green–Kubo"], [SYMB.trait(COUL.encre2, true), "valeur exacte de D"]]);
+    const o = octets(d.traj), T = d.temps, X = new Int16Array(T.length * W);
+    for (let i = 0; i < X.length; i++) X[i] = (o[2 * i] | (o[2 * i + 1] << 8)) << 16 >> 16;
+    const y0 = 26, h = 236, xp = 8, lp = 92, xt = 108, lt = 604, Vmax = Math.max(...d.V), Vmin = Math.min(...d.V);
+    const un = d.ns.map(() => 1);
+    lecteur(racine, NT, 6, function (s) {
+      const f = Math.min(Math.floor(s), NT - 1), g = Math.min(f + 1, NT - 1), w = s - f;
+      const n = Math.max(4, Math.exp(Math.log(d.ns[f]) * (1 - w) + Math.log(d.ns[g]) * w));
+      const demi = 14 + 3.1 * Math.sqrt(2 * d.D * n), Y = (x) => y0 + h / 2 - ((x - 8) / demi) * (h / 2);
+      ctx.clearRect(0, 0, L, H);
+      texte(ctx, "Potentiel", xp, 18, { taille: 13 });
+      texte(ctx, "Douze marches, position en fonction du temps", xt, 18, { taille: 13 });
+      ctx.save(); ctx.beginPath(); ctx.rect(xp, y0, xt + lt - xp, h); ctx.clip();
+      // puits : bandes grises sur les deux vues
+      ctx.fillStyle = "#edf0f3";
+      const pmin = Math.floor((8 - demi) / d.L) - 1, pmax = Math.ceil((8 + demi) / d.L) + 1;
+      for (let k = pmin; k <= pmax; k++) { const a = Y(k * d.L + 13.5), b = Y(k * d.L + 2.5); ctx.fillRect(xt, a, lt, b - a); }
+      ctx.strokeStyle = COUL.encre; ctx.lineWidth = 1.5; ctx.beginPath();
+      for (let x = pmin * d.L; x <= pmax * d.L; x++) {
+        const v = d.V[((x % d.L) + d.L) % d.L], px = xp + 6 + ((v - Vmin) / (Vmax - Vmin)) * (lp - 14);
+        if (x === pmin * d.L) ctx.moveTo(px, Y(x)); else ctx.lineTo(px, Y(x));
+      }
+      ctx.stroke();
+      ctx.save(); ctx.beginPath(); ctx.rect(xt, y0, lt, h); ctx.clip();
+      ctx.lineWidth = 1.1; ctx.strokeStyle = COUL.vrai || "#5b6b7b";
+      const fins = [];
+      for (let j = 0; j < W; j++) {
+        ctx.strokeStyle = `hsl(${200 + 12 * j}, 45%, ${35 + 2 * j}%)`; ctx.globalAlpha = 0.75; ctx.beginPath(); ctx.moveTo(xt, Y(X[j]));
+        let dernier = X[j];
+        for (let i = 1; i < T.length && T[i] <= n; i++) {
+          const px = xt + (T[i] / n) * lt;
+          ctx.lineTo(px, Y(dernier)); dernier = X[i * W + j]; ctx.lineTo(px, Y(dernier));
+        }
+        ctx.lineTo(xt + lt, Y(dernier)); ctx.stroke(); fins.push(dernier);
+      }
+      ctx.globalAlpha = 1; ctx.setLineDash([5, 4]); ctx.strokeStyle = COUL.encre; ctx.lineWidth = 1.4;
+      for (const e of [-1, 1]) {
+        ctx.beginPath();
+        for (let i = 0; i <= 120; i++) { const px = xt + (i / 120) * lt, py = Y(8 + e * 2 * Math.sqrt(2 * d.D * n * i / 120)); if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py); }
+        ctx.stroke();
+      }
+      ctx.setLineDash([]); ctx.restore();
+      for (const x of fins) {
+        const v = d.V[((x % d.L) + d.L) % d.L];
+        ctx.fillStyle = COUL.encre2; ctx.globalAlpha = 0.6; ctx.beginPath(); ctx.arc(xp + 6 + ((v - Vmin) / (Vmax - Vmin)) * (lp - 14), Y(x), 3.4, 0, 2 * Math.PI); ctx.fill(); ctx.globalAlpha = 1;
+      }
+      ctx.restore();
+      ctx.strokeStyle = COUL.filet; ctx.lineWidth = 1; ctx.strokeRect(xt + 0.5, y0 + 0.5, lt - 1, h - 1);
+      texte(ctx, "tirets : ± deux écarts types de la diffusion limite", xt + 8, y0 + h - 8, { taille: 12, couleur: COUL.encre2 });
+      texte(ctx, "n = " + milliers(Math.round(n)), xt + lt, y0 + h + 15, { taille: 12, couleur: COUL.encre2, alignement: "right" });
+      const rep = (v) => d.ns.findIndex((m) => m >= v);
+      bande(ctx, { x: 48, y: 314, L: 664, H: 88 }, {
+        n: NT, log: true, ymin: 0.7, ymax: 40, curseur: f, graduations: [[1, "D"], [2.7, "2,7 D"], [10, "10 D"], [30, "30 D"]],
+        reperes: [[rep(10), "n = 10"], [rep(100), "100"], [rep(1000), "1 000"], [rep(10000), "10 000"]],
+        series: [{ v: un, couleur: COUL.encre2, tirets: true }, { v: d.einstein, couleur: COUL.pf }, { v: d.kubo, couleur: COUL.enkf }],
+        titre: "Estimation de D à l'horizon n", abscisse: "",
+      });
+      return "Horizon n = " + milliers(d.ns[f]) + ". Einstein : " + fr(d.einstein[f], 2) + " D ; Green–Kubo : " + fr(d.kubo[f], 2) + " D.";
+    }, depart("tr"));
+  }
+
   function installe() {
     const scenes = [["anim-l63", "donnees-l63", lorenz63], ["anim-l96", "donnees-l96", lorenz96],
                     ["anim-sous-marin", "donnees-sous-marin", sousMarin], ["anim-parrep", "donnees-parrep", parrep],
                     ["anim-dechiffrement", "donnees-dechiffrement", dechiffrement], ["anim-ising", "donnees-ising", ising], ["anim-splitting", "donnees-splitting", splitting],
-                    ["anim-restauration", "donnees-restauration", restauration], ["anim-dimension", "donnees-dimension", dimension]];
+                    ["anim-restauration", "donnees-restauration", restauration], ["anim-dimension", "donnees-dimension", dimension],
+                    ["anim-flot", "donnees-flot", flot], ["anim-transport", "donnees-transport", transport]];
     for (const [id, idDonnees, construit] of scenes) {
       const fig = document.getElementById(id), d = lire(idDonnees);
       if (!fig || !d) continue;
