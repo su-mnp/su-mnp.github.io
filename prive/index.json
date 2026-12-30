@@ -1,20 +1,22 @@
 {
+  "sel": "d8599ed073aec0f84c2d903351025af9",
+  "iterations": 600000,
   "documents": [
     {
       "titre": "Polycopié du cours",
-      "note": "Julien Reygner",
+      "note": "Julien Reygner, version du 15 décembre 2026",
       "nom": "polycopie.pdf",
       "type": "application/pdf",
-      "taille": "",
-      "enc": ""
+      "taille": "4,3 Mo",
+      "enc": "prive/bd3a6fb3d064028058394648.bin"
     },
     {
       "titre": "Programme des séances de cours",
       "note": "Julien Reygner, en anglais",
       "nom": "programme-des-seances.pdf",
       "type": "application/pdf",
-      "taille": "",
-      "enc": ""
+      "taille": "46 ko",
+      "enc": "prive/230608e8e9e3ae655759f8b0.bin"
     }
   ]
 }

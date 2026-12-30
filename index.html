@@ -26,13 +26,7 @@
         <a href="https://su-mnp.github.io/" class="active"><i class="bi bi-house"></i> Accueil</a>
         
         
-        <a href="https://su-mnp.github.io/cours/"><i class="bi bi-book"></i> Cours</a>
-        
-        
         <a href="https://su-mnp.github.io/sujets/"><i class="bi bi-lightbulb"></i> Sujets</a>
-        
-        
-        <a href="https://su-mnp.github.io/tp/"><i class="bi bi-laptop"></i> TP</a>
         
       </nav>
     </div>
@@ -53,7 +47,7 @@
  *
  * Une marche de Metropolis à propositions gaussiennes explore le paysage d'énergie à trois puits
  * du sujet sur les répliques parallèles, à température assez haute pour qu'elle change de puits.
- * On affiche les n premiers points visités, n croissant géométriquement de N_MIN à N_MAX : d'abord
+ * On affiche les n premiers points visités, n croissant de plus en plus vite jusqu'à N_MAX : d'abord
  * une trajectoire que l'on suit pas à pas, puis un nuage qui dessine la loi de Boltzmann.
  *
  * Usage : metropolisLogo(canvas, { loop: false }) ; renvoie { replay(), setLoop(bool) }.
@@ -63,7 +57,7 @@
   'use strict';
 
   var XMIN = -2.6, XMAX = 2.6, YMIN = -1.45, YMAX = 2.25;
-  var BETA = 1.15, PAS = 0.32, N_MIN = 12, N_MAX = 7000, TRAINE = 70;
+  var BETA = 1.15, PAS = 0.32, N_MAX = 7000, CROISSANCE = 4, TRAINE = 70;
   function V(x, y) {
     return 3 * Math.exp(-x * x - (y - 1 / 3) * (y - 1 / 3)) - 3 * Math.exp(-x * x - (y - 5 / 3) * (y - 5 / 3))
       - 5 * Math.exp(-(x - 1) * (x - 1) - y * y) - 5 * Math.exp(-(x + 1) * (x + 1) - y * y)
@@ -119,7 +113,8 @@
       var lw = Math.max(1, W / 380);
 
       var s = Math.max(0, Math.min(1, T / T_GROW));
-      var nf = N_MIN * Math.pow(N_MAX / N_MIN, s), nb = Math.min(N_MAX, Math.floor(nf));
+      // n croît de 1 à N_MAX comme exp(CROISSANCE s) - 1 : une cinquantaine de pas par seconde au début
+      var nb = Math.max(1, Math.min(N_MAX, Math.floor(N_MAX * (Math.exp(CROISSANCE * s) - 1) / (Math.exp(CROISSANCE) - 1))));
 
       // points visités : le bas des puits en jaune, les cols en bleu clair
       var rp = lw * 1.15;
@@ -170,21 +165,45 @@ if (location.hash === '#fin') logo.drawAt(logo.duration);   // image finale, pou
 </script>
 
 
-<p>La voie projet remplace la seconde partie du cours de méthodes numériques probabilistes :
-en binôme, on approfondit un sujet, on lit les articles qui s’y rapportent et l’on programme leurs algorithmes.</p>
-<ul>
-<li><a href="https://su-mnp.github.io/sujets/">Liste des sujets</a>, chacun avec sa fiche et ses lectures</li>
-<li><a href="https://su-mnp.github.io/docs/voie-projet.pdf"><i class="bi bi-file-earmark-pdf"></i> Instructions au format PDF</a></li>
-<li><a href="https://su-mnp.github.io/tp/">Notebook de la première séance</a></li>
-<li><a href="https://su-mnp.github.io/cours/">Polycopié du cours</a> de Julien Reygner <i class="bi bi-lock-fill" title="Protégé par mot de passe"></i></li>
+<p>La voie projet remplace la seconde partie du cours de méthodes numériques probabilistes, assuré par Julien Reygner :
+en binôme, on approfondit un sujet, on lit les articles qui s’y rapportent et l’on programme leurs algorithmes.
+Les <a href="https://su-mnp.github.io/sujets/">sujets proposés</a> ont chacun leur fiche, avec ses lectures.</p>
+
+
+
+<ul class="docs documents">
+  
+  
+  <li><a href="https://su-mnp.github.io/docs/voie-projet.pdf"><span class="tag tag-pdf">pdf</span>Instructions de la voie projet</a></li>
+  
+  
+  <li><a href="https://su-mnp.github.io/docs/tp1.ipynb"><span class="tag tag-ipynb">ipynb</span>Notebook de la séance de TP</a> <span class="note">séance du 5 janvier ; Python, NumPy et Matplotlib</span></li>
+  
+  
+  <li>
+    <a href="#" data-verrou="prive/bd3a6fb3d064028058394648.bin" data-type="application/pdf" data-nom="polycopie.pdf" data-titre="Polycopié du cours"><span class="tag tag-verrou"><i class="bi bi-lock-fill" aria-hidden="true"></i><span class="sr">protégé par mot de passe</span></span>Polycopié du cours</a>
+    
+    <span class="note">Julien Reygner, version du 15 décembre 2026 · PDF, 4,3 Mo</span>
+  </li>
+  
+  <li>
+    <a href="#" data-verrou="prive/230608e8e9e3ae655759f8b0.bin" data-type="application/pdf" data-nom="programme-des-seances.pdf" data-titre="Programme des séances de cours"><span class="tag tag-verrou"><i class="bi bi-lock-fill" aria-hidden="true"></i><span class="sr">protégé par mot de passe</span></span>Programme des séances de cours</a>
+    
+    <span class="note">Julien Reygner, en anglais · PDF, 46 ko</span>
+  </li>
+  
 </ul>
+<p class="info-note"><i class="bi bi-lock-fill" aria-hidden="true"></i> Les documents marqués d'un cadenas demandent le mot de passe communiqué en cours.</p>
+
+
+<h2 id="calendrier">Calendrier</h2>
 
 
 
 
 <section class="tlh" id="tlh" aria-labelledby="tlh-title">
   <div class="tlh-head">
-    <h3 id="tlh-title">Calendrier</h3>
+    <h3 id="tlh-title">Séances</h3>
     <p class="tlh-status" id="tlh-status"></p>
   </div>
   <ol class="tlh-track">
@@ -249,7 +268,7 @@ en binôme, on approfondit un sujet, on lit les articles qui s’y rapportent et
         · 5 janvier · 9:00–12:00
         <span class="tlh-badge"></span>
       </p>
-      <p class="tlh-title"><a href="https://su-mnp.github.io/tp">TP : prise en main des outils et méthodes du cours</a></p>
+      <p class="tlh-title"><a href="https://su-mnp.github.io/docs/tp1.ipynb">TP : prise en main des outils et méthodes du cours</a></p>
       <p class="tlh-topics">À la fin de la séance, chaque binôme choisit son sujet.</p>
     </div>
     
@@ -369,6 +388,67 @@ en binôme, on approfondit un sujet, on lit les articles qui s’y rapportent et
 
 
   </main>
+  <nav class="toc" id="toc" aria-label="Sur cette page" hidden></nav>
+<script>
+// Table des matières de la page, dans la marge de droite (comme « On this page » de Quarto).
+// Entrées : les titres de section, et sur la fiche d'un sujet ses rubriques (« Contexte. », …) et son
+// animation. Affichée s'il y a au moins trois entrées et assez de place à droite du texte ; l'entrée de
+// la section en cours de lecture est mise en évidence.
+(function () {
+  var toc = document.getElementById("toc"), main = document.querySelector("main");
+  if (!toc || !main) return;
+  var cibles = [];
+  main.querySelectorAll("h2, article.sujet > p > strong:first-child, figure.anim").forEach(function (el) {
+    var titre, ancre = el;
+    if (el.tagName === "H2") titre = el.textContent;
+    else if (el.tagName === "FIGURE") titre = "Animation";
+    else { titre = el.textContent.replace(/[.\s]+$/, ""); ancre = el.parentElement; }
+    titre = titre.trim();
+    if (!titre) return;
+    if (!ancre.id) {
+      var base = "s-" + titre.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      var id = base, n = 2;
+      while (document.getElementById(id)) id = base + "-" + n++;
+      ancre.id = id;
+    }
+    ancre.classList.add("toc-cible");
+    cibles.push({ el: ancre, titre: titre });
+  });
+  if (cibles.length < 3) return;
+  var h = document.createElement("p");
+  h.className = "toc-titre";
+  h.textContent = "Sur cette page";
+  var ul = document.createElement("ul");
+  cibles.forEach(function (c) {
+    var li = document.createElement("li"), a = document.createElement("a");
+    a.href = "#" + c.el.id;
+    a.textContent = c.titre;
+    li.appendChild(a); ul.appendChild(li);
+    c.lien = a;
+  });
+  toc.appendChild(h); toc.appendChild(ul);
+
+  var attente = false;
+  function place() {                       // visible seulement s'il reste assez de marge à droite du texte
+    var rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    var marge = window.innerWidth - main.getBoundingClientRect().right;
+    toc.hidden = marge < 9 * rem;
+    if (!toc.hidden) toc.style.width = Math.min(15 * rem, marge - 2 * rem) + "px";
+  }
+  function actif() {                       // dernière section dont le début est passé sous le haut de la fenêtre
+    attente = false;
+    if (toc.hidden) return;
+    var seuil = 0.3 * window.innerHeight, i = 0;
+    cibles.forEach(function (c, k) { if (c.el.getBoundingClientRect().top < seuil) i = k; });
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) i = cibles.length - 1;
+    cibles.forEach(function (c, k) { c.lien.classList.toggle("actif", k === i); });
+  }
+  function demande() { if (!attente) { attente = true; requestAnimationFrame(actif); } }
+  window.addEventListener("scroll", demande, { passive: true });
+  window.addEventListener("resize", function () { place(); demande(); });
+  place(); actif();
+})();
+</script>
 <script>
 // Barre de navigation : masquée quand on fait défiler vers le bas, réaffichée dès qu'on remonte.
 (function () {

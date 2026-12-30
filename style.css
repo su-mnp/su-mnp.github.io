@@ -16,7 +16,11 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--fg);
-  font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  font: 1.0625rem/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+/* Taille de base selon la largeur de la fenêtre : 100 % sur un téléphone, 140 % à partir de 1920 px de
+   large (un écran dense sans mise à l'échelle), environ 115 à 125 % sur un portable courant. Toutes les
+   dimensions sont en rem : la page entière suit, comme avec le zoom du navigateur. */
+html { font-size: clamp(100%, 62% + 0.65vw, 140%); }
 .wrap { max-width: 52rem; margin: 0 auto; padding: 0 1rem; }
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
@@ -452,3 +456,23 @@ dialog.verrou::backdrop { background: rgba(15,23,42,.45); }
 .hero { min-height: 11.5rem; }
 .hero .hero-bump { height: 84%; max-width: 40%; right: .5rem; }
 @media (max-width: 900px) { .hero { min-height: 0; } .hero .hero-bump { height: auto; width: min(44%, 13rem); max-width: none; } }
+
+/* Table des matières de la page, dans la marge de droite (construite par le script de base.html) */
+.toc { position: fixed; top: 5.5rem; left: calc(50% + 26rem + 1.25rem); max-height: calc(100vh - 7rem); overflow-y: auto;
+  font-size: .88rem; line-height: 1.35; }
+.toc[hidden] { display: none; }
+.toc-titre { margin: 0 0 .5rem; font-size: .75rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+  color: var(--muted); }
+.toc ul { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--line); }
+.toc a { display: block; margin-left: -2px; padding: .28rem 0 .28rem .8rem; border-left: 2px solid transparent; color: var(--muted); }
+.toc a:hover { color: var(--accent); text-decoration: none; }
+.toc a.actif { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+.toc-cible { scroll-margin-top: 4.5rem; }
+@media print { .toc { display: none; } }
+
+/* Accueil : liste des documents */
+.documents { margin: 1.1rem 0 .4rem; padding: 1rem 1.25rem; background: var(--card); border: 1px solid var(--line);
+  border-radius: 14px; box-shadow: var(--shadow); }
+.documents li { margin: .5rem 0; }
+.documents .note { margin-left: .5rem; white-space: normal; }
+.documents + .info-note { margin: .5rem 0 1.5rem; font-size: .88rem; color: var(--muted); }

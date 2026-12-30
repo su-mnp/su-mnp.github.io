@@ -26,13 +26,7 @@
         <a href="https://su-mnp.github.io/"><i class="bi bi-house"></i> Accueil</a>
         
         
-        <a href="https://su-mnp.github.io/cours/"><i class="bi bi-book"></i> Cours</a>
-        
-        
         <a href="https://su-mnp.github.io/sujets/" class="active"><i class="bi bi-lightbulb"></i> Sujets</a>
-        
-        
-        <a href="https://su-mnp.github.io/tp/"><i class="bi bi-laptop"></i> TP</a>
         
       </nav>
     </div>
@@ -1384,6 +1378,67 @@
 <p class="retour"><a href="https://su-mnp.github.io/sujets">↑ Tous les sujets</a></p>
 
   </main>
+  <nav class="toc" id="toc" aria-label="Sur cette page" hidden></nav>
+<script>
+// Table des matières de la page, dans la marge de droite (comme « On this page » de Quarto).
+// Entrées : les titres de section, et sur la fiche d'un sujet ses rubriques (« Contexte. », …) et son
+// animation. Affichée s'il y a au moins trois entrées et assez de place à droite du texte ; l'entrée de
+// la section en cours de lecture est mise en évidence.
+(function () {
+  var toc = document.getElementById("toc"), main = document.querySelector("main");
+  if (!toc || !main) return;
+  var cibles = [];
+  main.querySelectorAll("h2, article.sujet > p > strong:first-child, figure.anim").forEach(function (el) {
+    var titre, ancre = el;
+    if (el.tagName === "H2") titre = el.textContent;
+    else if (el.tagName === "FIGURE") titre = "Animation";
+    else { titre = el.textContent.replace(/[.\s]+$/, ""); ancre = el.parentElement; }
+    titre = titre.trim();
+    if (!titre) return;
+    if (!ancre.id) {
+      var base = "s-" + titre.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      var id = base, n = 2;
+      while (document.getElementById(id)) id = base + "-" + n++;
+      ancre.id = id;
+    }
+    ancre.classList.add("toc-cible");
+    cibles.push({ el: ancre, titre: titre });
+  });
+  if (cibles.length < 3) return;
+  var h = document.createElement("p");
+  h.className = "toc-titre";
+  h.textContent = "Sur cette page";
+  var ul = document.createElement("ul");
+  cibles.forEach(function (c) {
+    var li = document.createElement("li"), a = document.createElement("a");
+    a.href = "#" + c.el.id;
+    a.textContent = c.titre;
+    li.appendChild(a); ul.appendChild(li);
+    c.lien = a;
+  });
+  toc.appendChild(h); toc.appendChild(ul);
+
+  var attente = false;
+  function place() {                       // visible seulement s'il reste assez de marge à droite du texte
+    var rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    var marge = window.innerWidth - main.getBoundingClientRect().right;
+    toc.hidden = marge < 9 * rem;
+    if (!toc.hidden) toc.style.width = Math.min(15 * rem, marge - 2 * rem) + "px";
+  }
+  function actif() {                       // dernière section dont le début est passé sous le haut de la fenêtre
+    attente = false;
+    if (toc.hidden) return;
+    var seuil = 0.3 * window.innerHeight, i = 0;
+    cibles.forEach(function (c, k) { if (c.el.getBoundingClientRect().top < seuil) i = k; });
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) i = cibles.length - 1;
+    cibles.forEach(function (c, k) { c.lien.classList.toggle("actif", k === i); });
+  }
+  function demande() { if (!attente) { attente = true; requestAnimationFrame(actif); } }
+  window.addEventListener("scroll", demande, { passive: true });
+  window.addEventListener("resize", function () { place(); demande(); });
+  place(); actif();
+})();
+</script>
 <script>
 // Barre de navigation : masquée quand on fait défiler vers le bas, réaffichée dès qu'on remonte.
 (function () {
