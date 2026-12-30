@@ -98,7 +98,13 @@ table { border-collapse: collapse; width: 100%; }
 th, td { border-bottom: 1px solid var(--line); padding: .4rem .6rem; text-align: left; }
 .pager { display: flex; justify-content: space-between; gap: 1rem;
   margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); }
-main { padding-bottom: 5rem; }
+main { padding-bottom: 3rem; }
+/* Pied de page : licence et outil. */
+.pied { padding-top: 1.1rem; padding-bottom: 2rem; border-top: 1px solid var(--line);
+  font-size: .85rem; color: var(--muted); text-align: center; }
+.pied a { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: .15em; }
+.pied a:hover { color: var(--accent); text-decoration-color: currentColor; }
+.pied span { margin: 0 .45em; }
 @media (max-width: 640px) {
   th, td { padding: .4rem .3rem; font-size: .9rem; }
   td a { overflow-wrap: anywhere; }
