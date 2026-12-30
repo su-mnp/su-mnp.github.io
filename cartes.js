@@ -355,6 +355,23 @@
       } };
     },
 
+    // Modèle de diffusion : un nuage gaussien devient les lettres MNP en remontant le temps.
+    diffusion(d) {
+      const pos = octets(d.pos), PAR_S = 14, PAUSE = 0.8, fin = PAUSE + (d.NT - 1) / PAR_S, ECH = 78;
+      const v = (o) => (o / 127.5 - 1) * d.lim;
+      return { duree: fin + 2.5, fixe: fin, dessine(g, t) {
+        const s = Math.max(0, Math.min((t - PAUSE) * PAR_S, d.NT - 1)), a = Math.floor(s), b = Math.min(a + 1, d.NT - 1), u = s - a;
+        g.fillStyle = "#ffffff"; g.fillRect(0, 0, L, H);
+        g.fillStyle = BLEU; g.globalAlpha = 0.8;
+        for (let i = 0; i < d.G; i++) {
+          const p = 2 * (a * d.G + i), q = 2 * (b * d.G + i);
+          const x = v(pos[p] + (pos[q] - pos[p]) * u), y = v(pos[p + 1] + (pos[q + 1] - pos[p + 1]) * u);
+          g.beginPath(); g.arc(L / 2 + ECH * x, H / 2 - ECH * y, 2.1, 0, 2 * Math.PI); g.fill();
+        }
+        g.globalAlpha = 1;
+      } };
+    },
+
     // Couplage par le passé : marches couplées (mêmes aléas) sur {0, ..., K}, issues de tous les états au
     // temps -T ; tant qu'elles n'ont pas fusionné au temps 0, on repart de deux fois plus loin.
     couplage() {
