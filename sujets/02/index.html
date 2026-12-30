@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Modèle d’Ising : algorithmes de clusters et transition de phase · Méthodes numériques probabilistes</title>
+  <title>Déchiffrer un message codé par MCMC · Méthodes numériques probabilistes</title>
   <link rel="icon" type="image/png" href="https://su-mnp.github.io/img/favicon.png">
   <meta name="description" content="Voie projet du cours de méthodes numériques probabilistes — M2 Mathématiques de la modélisation, Sorbonne Université">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
@@ -34,20 +34,886 @@
   <main class="wrap">
     
 <p class="num">Sujet 2 <span class="ia">Assisté par IA</span></p>
-<h1>Modèle d’Ising : algorithmes de clusters et transition de phase</h1>
+<h1>Déchiffrer un message codé par MCMC</h1>
 <article class="sujet">
-<p><strong>Contexte.</strong> Près de la température critique, les algorithmes de Metropolis et de Gibbs du cours deviennent très lents : c’est le ralentissement critique. Les algorithmes de Swendsen–Wang et de Wolff retournent d’un coup des amas entiers de spins.</p><p><strong>Travail demandé.</strong> Programmer l’algorithme de Wolff et montrer qu’il laisse la mesure de Gibbs invariante. Le valider par énumération exacte sur une grille <math><mn>4</mn><mo lspace="0.2222222222222222em" rspace="0.2222222222222222em">×</mo><mn>4</mn></math>. On appelle temps d’autocorrélation d’une observable le rapport de sa variance asymptotique à sa variance : c’est le nombre de pas de la chaîne qui valent un tirage indépendant. À la température critique, comparer les temps d’autocorrélation de l’aimantation pour les algorithmes de Metropolis et de Wolff, en fonction de la taille de la grille et à coût égal.</p><p><strong>Pour aller plus loin.</strong> Exposant dynamique, avec son incertitude ; localisation de la température critique par le cumulant de Binder, à comparer à la valeur exacte d’Onsager ; algorithme de Swendsen–Wang.</p>
+<p><strong>Contexte.</strong> Un message a été codé par substitution : chaque lettre est remplacée par une autre, selon une permutation inconnue de l’alphabet. À partir d’un long texte de référence, on estime les fréquences des paires de lettres consécutives, et l’on associe à toute clé de déchiffrement la vraisemblance du texte qu’elle produit. On échantillonne cette loi sur les permutations par l’algorithme de Metropolis, en proposant d’échanger deux lettres (Diaconis, 2009).</p><p><strong>Travail demandé.</strong> Programmer la méthode et déchiffrer un message. Valider l’échantillonneur sur un alphabet réduit, où l’on peut énumérer toutes les clés. Étudier le taux de succès en fonction de la longueur du message et de la température. Quand l’algorithme échoue, distinguer deux cas : la clé trouvée est moins vraisemblable que la vraie, ou elle l’est davantage.</p><p><strong>Pour aller plus loin.</strong></p><ul><li><em>Quantifier l’incertitude.</em> Pour une loi a priori uniforme sur les clés, la loi échantillonnée est la loi a posteriori de la clé sachant le message : elle dit quelle confiance accorder au résultat. Estimer, pour chaque symbole codé, la probabilité de chaque lettre. Lesquelles sont sûres, selon la longueur du message ? Celles annoncées à 90 % sont-elles justes neuf fois sur dix ?</li><li><em>Mieux explorer.</em> Redémarrages, recuit simulé et tempering parallèle, à coût égal.</li><li><em>Un meilleur modèle de langue.</em> Fréquences des triplets de lettres (trigrammes).</li></ul><figure class="anim" id="anim-dechiffrement"><div class="scene">Cette animation demande JavaScript.</div><figcaption>Le passage de la madeleine dans <em>Du côté de chez Swann</em> de Marcel Proust (589 caractères, sans accents ni ponctuation), codé par une permutation des 26 lettres et de l’espace (notée ␣). La chaîne de Metropolis part d’une clé tirée au hasard ; l’animation passe d’un échange accepté au suivant. Le message est entièrement déchiffré après 983 propositions. En gris, les symboles absents du message, sur lesquels il ne dit rien. Toutes les chaînes ne réussissent pas : sur 10 chaînes de 10 000 propositions lancées sur ce message, 7 l’ont déchiffré, et les autres finissent avec 92 à 93 % de caractères corrects.</figcaption></figure>
 
 <h2>Lectures</h2>
 <div class="lectures">
-<ol><li>C. M. Fortuin et P. W. Kasteleyn. On the random-cluster model: I. Introduction and relation to other models. <em>Physica</em>, <strong>57</strong>(4):536–564, 1972.</li><li>R. H. Swendsen et J.-S. Wang. Nonuniversal critical dynamics in Monte Carlo simulations. <em>Physical Review Letters</em>, <strong>58</strong>(2):86–88, 1987. <span class="cit">(3 443 citations)</span></li><li>U. Wolff. Collective Monte Carlo updating for spin systems. <em>Physical Review Letters</em>, <strong>62</strong>(4):361–364, 1989. <span class="cit">(2 855 citations)</span></li></ol>
+<ol><li>N. Metropolis, A. W. Rosenbluth, M. N. Rosenbluth, A. H. Teller et E. Teller. Equation of state calculations by fast computing machines. <em>The Journal of Chemical Physics</em>, <strong>21</strong>(6):1087–1092, 1953. <span class="cit">(47 352 citations)</span></li><li>S. Kirkpatrick, C. D. Gelatt et M. P. Vecchi. Optimization by simulated annealing. <em>Science</em>, <strong>220</strong>(4598):671–680, 1983. <span class="cit">(54 651 citations)</span></li><li>P. Diaconis. The Markov chain Monte Carlo revolution. <em>Bulletin of the American Mathematical Society</em>, <strong>46</strong>(2):179–205, 2009. <span class="cit">(393 citations)</span></li></ol>
 
 </div>
 </article>
 
+
+<script type="application/json" id="donnees-dechiffrement">{"L":589,"msg":[12,4,20,4,10,7,4,20,13,20,7,1,20,17,10,7,2,20,18,12,20,14,10,7,22,12,1,15,16,20,6,20,12,14,4,20,23,2,2,23,16,7,20,17,12,20,11,10,7,4,20,17,20,12,4,23,15,4,20,17,12,18,7,15,20,13,7,20,2,12,4,15,4,20,6,10,16,17,12,23,7,20,13,12,20,6,23,13,12,18,12,15,1,12,20,26,7,12,20,18,12,20,13,15,6,23,1,17,0,12,20,6,23,4,15,1,20,23,20,17,10,6,3,16,23,19,20,2,23,16,17,12,20,26,7,12,20,17,12,20,8,10,7,16,20,18,23,20,8,12,20,1,12,20,14,10,16,4,23,15,14,20,2,23,14,20,23,22,23,1,4,20,18,20,0,12,7,16,12,20,13,12,20,18,23,20,6,12,14,14,12,20,26,7,23,1,13,20,8,20,23,18,18,23,15,14,20,18,7,15,20,13,15,16,12,20,3,10,1,8,10,7,16,20,13,23,1,14,20,14,23,20,17,0,23,6,3,16,12,20,6,23,20,4,23,1,4,12,20,18,12,10,1,15,12,20,6,20,10,25,25,16,23,15,4,20,23,2,16,12,14,20,18,20,23,22,10,15,16,20,4,16,12,6,2,12,20,13,23,1,14,20,14,10,1,20,15,1,25,7,14,15,10,1,20,13,12,20,4,0,12,20,10,7,20,13,12,20,4,15,18,18,12,7,18,20,18,23,20,22,7,12,20,13,12,20,18,23,20,2,12,4,15,4,12,20,6,23,13,12,18,12,15,1,12,20,1,12,20,6,20,23,22,23,15,4,20,16,15,12,1,20,16,23,2,2,12,18,12,20,23,22,23,1,4,20,26,7,12,20,8,12,20,1,20,19,20,12,7,14,14,12,20,11,10,7,4,12,20,2,12,7,4,20,12,4,16,12,20,2,23,16,17,12,20,26,7,12,20,12,1,20,23,19,23,1,4,20,14,10,7,22,12,1,4,20,23,2,12,16,17,7,20,13,12,2,7,15,14,20,14,23,1,14,20,12,1,20,6,23,1,11,12,16,20,14,7,16,20,18,12,14,20,4,23,3,18,12,4,4,12,14,20,13,12,14,20,2,23,4,15,14,14,15,12,16,14,20,18,12,7,16,20,15,6,23,11,12,20,23,22,23,15,4,20,26,7,15,4,4,12,20,17,12,14,20,8,10,7,16,14,20,13,12,20,17,10,6,3,16,23,19,20,2,10,7,16,20,14,12,20,18,15,12,16,20,23,20,13,20,23,7,4,16,12,14,20,2,18,7,14,20,16,12,17,12,1,4,14],"vraie":[8,14,16,2,20,23,13,21,10,11,15,7,5,4,19,9,18,3,12,25,0,24,22,1,26,6,17],"initiale":[26,11,3,2,13,22,23,12,21,16,7,1,17,0,19,8,9,4,25,24,5,20,10,14,15,6,18],"l0":-3614.4,"l_vraie":-1283.1,"pas":[[2,17,11,-3561.0],[5,6,24,-3441.9],[6,12,18,-3023.7],[7,12,11,-3017.8],[8,22,11,-3006.4],[9,6,23,-2940.2],[13,6,18,-2886.3],[14,2,4,-2877.9],[15,17,12,-2819.9],[27,23,12,-2725.8],[29,9,5,-2725.8],[31,9,5,-2725.8],[37,13,1,-2684.7],[40,21,15,-2614.4],[41,1,20,-2489.8],[42,1,4,-2437.4],[47,14,15,-2416.2],[66,6,17,-2399.9],[72,25,9,-2401.4],[78,12,8,-2210.4],[88,0,25,-2202.8],[89,9,5,-2202.8],[90,13,17,-2186.0],[102,9,5,-2186.0],[105,15,4,-2188.9],[109,26,8,-2182.0],[118,17,8,-2110.7],[120,14,4,-2104.5],[121,0,9,-2102.1],[127,5,8,-2097.2],[130,13,0,-2092.9],[132,2,6,-2085.6],[133,9,2,-2060.0],[134,11,9,-2057.9],[144,7,26,-2039.1],[147,17,10,-1951.8],[153,8,11,-1943.3],[160,17,11,-1944.5],[162,18,1,-1836.0],[183,5,9,-1836.0],[184,25,19,-1837.8],[185,10,7,-1802.4],[187,15,7,-1773.2],[199,21,22,-1755.9],[217,16,12,-1718.6],[237,9,25,-1718.1],[246,21,24,-1718.1],[269,25,0,-1686.5],[272,19,9,-1687.2],[279,5,21,-1687.2],[285,16,7,-1671.6],[286,12,16,-1519.3],[289,21,22,-1517.4],[301,2,26,-1515.1],[321,5,9,-1515.1],[326,13,8,-1486.6],[349,9,24,-1486.6],[387,9,0,-1476.7],[394,11,22,-1467.1],[415,21,9,-1467.1],[421,9,11,-1467.3],[422,9,8,-1466.9],[423,19,9,-1463.4],[464,16,15,-1406.7],[509,21,5,-1406.7],[544,17,22,-1405.0],[552,17,19,-1402.9],[558,18,2,-1377.3],[560,25,26,-1353.5],[585,17,13,-1349.1],[606,24,21,-1349.1],[614,3,25,-1348.1],[654,9,5,-1348.1],[727,5,24,-1348.1],[791,13,2,-1336.7],[809,17,13,-1334.6],[818,19,11,-1335.1],[820,25,2,-1326.2],[921,24,5,-1326.2],[974,2,3,-1304.4],[983,0,19,-1283.1],[1029,9,24,-1283.1],[1093,5,21,-1283.1],[1135,21,9,-1283.1],[1142,5,21,-1283.1],[1167,24,9,-1283.1],[1323,5,24,-1283.1],[1332,21,9,-1283.1],[1472,5,21,-1283.1],[1489,5,24,-1283.1]],"fin":1500,"trouve":983,"nb_chaines":10,"nb_iter":10000,"nb_succes":7,"echecs":[0.919,0.932,0.932]}</script>
+<script>
+/* Animations des versions web (rapport 4.7, document d'instructions) : les calculs sont faits en amont (Python),
+   ce script ne fait que dessiner les nuages enregistrés. */
+(function () {
+  "use strict";
+
+  const COUL = {
+    enkf: "#257de0", pf: "#f47230", brut: "#008a17", regle: "#257de0",
+    encre: "#1a1a1a", encre2: "#5a5a5a", gris: "#8a8a8a", filet: "#dcdcd6", papier: "#ffffff",
+  };
+  const POLICE = '"New Computer Modern", "Latin Modern Roman", "LMRoman10", "LM Roman 10", "CMU Serif", Georgia, serif';
+  const fr = (x, n) => x.toFixed(n).replace(".", ",");
+  const pct = (x) => fr(100 * x, x < 0.0995 ? 1 : 0) + " %";
+  const mixe = (a, b, u) => a + (b - a) * u;
+
+  function lire(id) {
+    const e = document.getElementById(id);
+    return e ? JSON.parse(e.textContent) : null;
+  }
+
+  // Tableau d'entiers 16 bits (petit-boutiste) en base 64, ramené dans [lo, hi].
+  function decode(s, lo, hi) {
+    const bin = atob(s), n = bin.length >> 1, a = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8);
+      if (v >= 32768) v -= 65536;
+      a[i] = lo + ((v + 32768) / 65535) * (hi - lo);
+    }
+    return a;
+  }
+
+  function el(nom, attrs, parent, texte) {
+    const e = document.createElement(nom);
+    for (const k in attrs || {}) e.setAttribute(k, attrs[k]);
+    if (texte !== undefined) e.textContent = texte;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  // Toile de taille logique L x H, nette sur les écrans à haute densité.
+  function toile(parent, L, H, description) {
+    const c = el("canvas", { role: "img", "aria-label": description }, parent);
+    const dpr = Math.min(Math.max(window.devicePixelRatio || 1, 1.5), 3);
+    c.width = Math.round(L * dpr);
+    c.height = Math.round(H * dpr);
+    c.style.aspectRatio = L + " / " + H;
+    const ctx = c.getContext("2d");
+    ctx.scale(dpr, dpr);
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    return ctx;
+  }
+
+  function texte(ctx, s, x, y, o) {
+    o = o || {};
+    ctx.font = (o.gras ? "bold " : "") + (o.italique ? "italic " : "") + (o.taille || 13) + "px " + POLICE;
+    ctx.fillStyle = o.couleur || COUL.encre;
+    ctx.textAlign = o.alignement || "left";
+    ctx.textBaseline = o.base || "alphabetic";
+    ctx.fillText(s, x, y);
+  }
+
+  function legende(parent, entrees) {
+    const ul = el("ul", { class: "legende" }, parent);
+    for (const [svg, nom] of entrees) {
+      const li = el("li", {}, ul);
+      li.innerHTML = '<svg width="26" height="14" viewBox="0 0 26 14" aria-hidden="true">' + svg + "</svg>";
+      el("span", {}, li, nom);
+    }
+  }
+  const SYMB = {
+    nuage: (c) => `<circle cx="6" cy="9" r="2" fill="${c}" opacity=".7"/><circle cx="13" cy="5" r="2" fill="${c}" opacity=".7"/><circle cx="20" cy="9" r="2" fill="${c}" opacity=".7"/>`,
+    verite: `<circle cx="13" cy="7" r="5" fill="${COUL.encre}" stroke="${COUL.papier}" stroke-width="1.5"/>`,
+    moyenne: (c) => `<rect x="8.5" y="2.5" width="9" height="9" fill="${COUL.papier}" stroke="${c}" stroke-width="2.2"/>`,
+    trait: (c, tirets) => `<line x1="2" y1="7" x2="24" y2="7" stroke="${c}" stroke-width="2"${tirets ? ' stroke-dasharray="5 3"' : ""}/>`,
+    bande: `<rect x="7" y="0" width="12" height="14" fill="#000" opacity=".08"/><line x1="13" y1="0" x2="13" y2="14" stroke="${COUL.gris}" stroke-dasharray="3 2"/>`,
+    cercle: `<circle cx="13" cy="7" r="6" fill="none" stroke="${COUL.gris}"/>`,
+    bouee: `<path d="M13 2 L19 12 L7 12 Z" fill="${COUL.encre}"/>`,
+    points: `<circle cx="8" cy="7" r="1.7" fill="${COUL.gris}"/><circle cx="18" cy="7" r="1.7" fill="${COUL.gris}"/>`,
+  };
+
+  // Lecteur : temps continu s dans [0, duree - 1], avancé de `vitesse` trames par seconde.
+  function lecteur(racine, duree, vitesse, dessine, depart) {
+    const barre = el("div", { class: "commandes" }, racine);
+    const bouton = el("button", { type: "button" }, barre, "Lecture");
+    const curseur = el("input", { type: "range", min: 0, max: duree - 1, step: "any", value: 0,
+                                   "aria-label": "Position dans l'animation" }, barre);
+    const etat = el("output", { class: "etat" }, racine);
+    const calme = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let s = depart === undefined ? 0 : depart, joue = false, visible = false, enCours = false, dernier = null, attente = 0;
+
+    function rendu() {
+      curseur.value = s;
+      etat.textContent = dessine(s) || "";
+    }
+    function boucle(ts) {
+      if (!joue || !visible) { enCours = false; dernier = null; return; }
+      if (dernier !== null) {
+        const dt = Math.min((ts - dernier) / 1000, 0.1);
+        if (attente > 0) {
+          attente -= dt;
+          if (attente <= 0) s = 0;
+        } else {
+          s += vitesse * dt;
+          if (s >= duree - 1) { s = duree - 1; attente = 2; }
+        }
+        rendu();
+      }
+      dernier = ts;
+      requestAnimationFrame(boucle);
+    }
+    function lance(v) {
+      joue = v;
+      bouton.textContent = joue ? "Pause" : "Lecture";
+      if (joue && visible && !enCours) { enCours = true; requestAnimationFrame(boucle); }
+    }
+    bouton.addEventListener("click", () => {
+      if (!joue && s >= duree - 1) s = 0;
+      attente = 0;
+      lance(!joue);
+    });
+    curseur.addEventListener("input", () => { s = +curseur.value; attente = 0; lance(false); rendu(); });
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver((es) => {
+        visible = es[0].isIntersecting;
+        if (joue && visible && !enCours) { enCours = true; requestAnimationFrame(boucle); }
+      }, { threshold: 0.25 }).observe(racine);
+    } else {
+      visible = true;
+    }
+    rendu();
+    lance(!calme && depart === undefined);
+  }
+
+  // Bande de courbes sous une animation. series : [{v, couleur, tirets}], abscisses 0..n-1.
+  function bande(ctx, g, o) {
+    const { x, y, L, H } = g;
+    const fy = o.log
+      ? (v) => y + H - ((Math.log10(Math.max(v, o.ymin)) - Math.log10(o.ymin)) / (Math.log10(o.ymax) - Math.log10(o.ymin))) * H
+      : (v) => y + H - ((Math.min(v, o.ymax) - o.ymin) / (o.ymax - o.ymin)) * H;
+    const fx = (i) => x + (i / (o.n - 1)) * L;
+    ctx.save();
+    ctx.lineWidth = 1;
+    for (const [v, nom] of o.graduations) {
+      ctx.strokeStyle = COUL.filet;
+      ctx.beginPath(); ctx.moveTo(x, fy(v) + 0.5); ctx.lineTo(x + L, fy(v) + 0.5); ctx.stroke();
+      texte(ctx, nom, x - 6, fy(v), { taille: 12, couleur: COUL.encre2, alignement: "right", base: "middle" });
+    }
+    for (const [i, nom] of o.reperes || []) {
+      ctx.strokeStyle = COUL.gris;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(fx(i), y); ctx.lineTo(fx(i), y + H); ctx.stroke();
+      ctx.setLineDash([]);
+      texte(ctx, nom, fx(i), y + H + 15, { taille: 12, couleur: COUL.encre2, alignement: "center" });
+    }
+    ctx.beginPath(); ctx.rect(x - 1, y - 1, L + 2, H + 2); ctx.clip();
+    for (const s of o.series) {
+      ctx.strokeStyle = s.couleur;
+      ctx.lineWidth = 2;
+      ctx.setLineDash(s.tirets ? [5, 3] : []);
+      ctx.beginPath();
+      for (let i = 0; i < o.n; i++) {
+        const X = fx(i), Y = fy(s.v[i]);
+        if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y);
+      }
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    ctx.strokeStyle = COUL.encre;
+    ctx.lineWidth = 1;
+    const xc = fx(Math.max(0, Math.min(o.n - 1, o.curseur)));
+    ctx.beginPath(); ctx.moveTo(xc, y); ctx.lineTo(xc, y + H); ctx.stroke();
+    ctx.restore();
+    texte(ctx, o.titre, x, y - 8, { taille: 13, couleur: COUL.encre });
+    texte(ctx, o.abscisse, x + L, y + H + 15, { taille: 12, couleur: COUL.encre2, alignement: "right" });
+  }
+
+  function cadre(ctx, g, titre, couleur) {
+    ctx.fillStyle = COUL.papier;
+    ctx.fillRect(g.x, g.y, g.L, g.H);
+    ctx.strokeStyle = COUL.filet;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(g.x + 0.5, g.y + 0.5, g.L - 1, g.H - 1);
+    ctx.fillStyle = couleur;
+    ctx.beginPath(); ctx.arc(g.x + 6, g.y - 11, 5, 0, 2 * Math.PI); ctx.fill();
+    texte(ctx, titre, g.x + 17, g.y - 6, { taille: 14, gras: true });
+  }
+
+  function nuage(ctx, a, b, u, G, fx, fy, couleur, rayon) {
+    // Points interpolés entre les trames a et b (tableaux à plat de G points du plan).
+    ctx.fillStyle = couleur;
+    ctx.globalAlpha = 0.55;
+    ctx.beginPath();
+    for (let i = 0; i < G; i++) {
+      const X = fx(mixe(a[2 * i], b[2 * i], u)), Y = fy(mixe(a[2 * i + 1], b[2 * i + 1], u));
+      ctx.moveTo(X + rayon, Y);
+      ctx.arc(X, Y, rayon, 0, 2 * Math.PI);
+    }
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  function pastille(ctx, X, Y) {            // la vérité : disque sombre cerclé de blanc
+    ctx.fillStyle = COUL.encre;
+    ctx.strokeStyle = COUL.papier;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(X, Y, 5.5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+  }
+
+  function carre(ctx, X, Y, couleur) {      // la moyenne d'un filtre : carré blanc bordé
+    ctx.fillStyle = COUL.papier;
+    ctx.strokeStyle = couleur;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.rect(X - 5, Y - 5, 10, 10); ctx.fill(); ctx.stroke();
+  }
+
+  function depart(nom) {                    // #l63=120 dans l'adresse : trame de départ, en pause
+    const m = new RegExp("[#&]" + nom + "=([0-9.]+)").exec(window.location.hash);
+    return m ? +m[1] : undefined;
+  }
+
+  // 1. Lorenz 63 -----------------------------------------------------------------------------
+  function lorenz63(racine, d) {
+    const K1 = d.K + 1, G = d.G, nb = d.FEN * K1;
+    const vrai = decode(d.verite, d.lo, d.hi), fond = decode(d.fond, d.lo, d.hi);
+    const nuages = { enkf: decode(d.enkf, d.lo, d.hi), pf: decode(d.pf, d.lo, d.hi) };
+    const L = 720, H = 478;
+    const ctx = toile(racine, L, H, "Animation : nuages des deux filtres sur l'attracteur de Lorenz, dans le plan (x, z).");
+    const cadres = { enkf: { x: 8, y: 26, L: 346, H: 290 }, pf: { x: 366, y: 26, L: 346, H: 290 } };
+    const titres = { enkf: "Filtre de Kalman d'ensemble", pf: "Filtre particulaire" };
+    const gb = { x: 40, y: 362, L: 668, H: 92 };
+    const emax = Math.max(...d.err_enkf, ...d.err_pf);
+    const ymax = Math.ceil(emax);
+    legende(racine, [
+      [SYMB.verite, "état vrai"],
+      [SYMB.nuage(COUL.enkf), G + " des " + d.N + " membres"],
+      [SYMB.nuage(COUL.pf), G + " des " + d.N + " particules"],
+      [SYMB.bande, "observation de x, à un écart type près"],
+    ]);
+    lecteur(racine, nb, 5, function (s) {
+      const f = Math.min(Math.floor(s), nb - 2), u = Math.min(s - f, 1);
+      const c = Math.floor(f / K1), k = f % K1;           // cycle et position dans le cycle
+      ctx.clearRect(0, 0, L, H);
+      for (const nom of ["enkf", "pf"]) {
+        const g = cadres[nom];
+        const fx = (x) => g.x + ((x + 24) / 48) * g.L, fy = (z) => g.y + g.H - ((z - 1) / 49) * g.H;
+        cadre(ctx, g, titres[nom], COUL[nom]);
+        ctx.save();
+        ctx.beginPath(); ctx.rect(g.x + 1, g.y + 1, g.L - 2, g.H - 2); ctx.clip();
+        ctx.strokeStyle = "#c9c9c2";
+        ctx.lineWidth = 0.6;
+        ctx.beginPath();
+        for (let i = 0; i < fond.length / 2; i++) {
+          if (i) ctx.lineTo(fx(fond[2 * i]), fy(fond[2 * i + 1])); else ctx.moveTo(fx(fond[0]), fy(fond[1]));
+        }
+        ctx.stroke();
+        // observation : visible de la fin de la prédiction à la fin de la correction
+        if (k >= d.K - 1) {
+          const y = d.obs[c], a = k === d.K - 1 ? Math.min(1, 2 * u) : 1 - u;
+          ctx.globalAlpha = a;
+          ctx.fillStyle = "rgba(0,0,0,0.08)";
+          ctx.fillRect(fx(y - d.sig_o), g.y, fx(y + d.sig_o) - fx(y - d.sig_o), g.H);
+          ctx.strokeStyle = COUL.gris;
+          ctx.lineWidth = 1;
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath(); ctx.moveTo(fx(y), g.y); ctx.lineTo(fx(y), g.y + g.H); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.globalAlpha = 1;
+        }
+        // La correction transporte les membres du filtre d'ensemble (on interpole), mais
+        // remplace les particules par un nouveau tirage (on ne les interpole pas).
+        const saut = nom === "pf" && k === d.K - 1;
+        const A = nuages[nom].subarray(f * G * 2, (f + 1) * G * 2);
+        const B = nuages[nom].subarray((f + 1) * G * 2, (f + 2) * G * 2);
+        nuage(ctx, A, saut ? A : B, saut ? 0 : u, G, fx, fy, COUL[nom], 1.9);
+        pastille(ctx, fx(mixe(vrai[2 * f], vrai[2 * f + 2], u)), fy(mixe(vrai[2 * f + 1], vrai[2 * f + 3], u)));
+        ctx.restore();
+        texte(ctx, "x", g.x + g.L - 8, g.y + g.H - 8, { taille: 13, italique: true, couleur: COUL.encre2, alignement: "right" });
+        texte(ctx, "z", g.x + 8, g.y + 17, { taille: 13, italique: true, couleur: COUL.encre2 });
+      }
+      bande(ctx, gb, {
+        n: d.FEN, ymin: 0, ymax: ymax, curseur: (s - d.K) / K1,
+        graduations: [[0, "0"], [ymax / 2, fr(ymax / 2, ymax % 2 ? 1 : 0)], [ymax, String(ymax)]],
+        series: [{ v: d.err_enkf, couleur: COUL.enkf }, { v: d.err_pf, couleur: COUL.pf }],
+        titre: "Erreur de la moyenne de chaque filtre après correction", abscisse: "observations",
+      });
+      const phase = k === d.K - 1 ? "correction" : "prédiction";
+      return "Observation " + (c + 1) + " sur " + d.FEN + " (" + phase + "). Erreur après la dernière correction : " +
+        "ensemble " + fr(d.err_enkf[Math.max(c - (k < d.K ? 1 : 0), 0)], 2) +
+        ", particulaire " + fr(d.err_pf[Math.max(c - (k < d.K ? 1 : 0), 0)], 2) + ".";
+    }, depart("l63"));
+  }
+
+  // 2. Lorenz 96 -----------------------------------------------------------------------------
+  function lorenz96(racine, d) {
+    const D = d.d, G = d.G, T = d.T;
+    const vrai = decode(d.verite, d.lo, d.hi), obs = decode(d.obs, d.lo, d.hi);
+    const nuages = { brut: decode(d.brut, d.lo, d.hi), regle: decode(d.regle, d.lo, d.hi) };
+    const L = 720, H = 510;
+    const ctx = toile(racine, L, H, "Animation : les quarante variables du modèle de Lorenz 96 autour d'un cercle, état vrai et membres des deux filtres.");
+    const cadres = { brut: { x: 8, y: 26, L: 346, H: 322 }, regle: { x: 366, y: 26, L: 346, H: 322 } };
+    const titres = { brut: "Filtre brut", regle: "Filtre réglé (inflation et localisation)" };
+    const gb = { x: 40, y: 394, L: 668, H: 92 };
+    const R0 = 70, ECH = 5.6;
+    legende(racine, [
+      [SYMB.trait(COUL.encre), "état vrai"],
+      [SYMB.points, "observations"],
+      [SYMB.trait(COUL.brut), G + " des " + d.N + " membres, filtre brut"],
+      [SYMB.trait(COUL.regle), G + " des " + d.N + " membres, filtre réglé"],
+      [SYMB.trait(COUL.gris, true), "dispersion de l'ensemble (courbes du bas)"],
+    ]);
+    function courbe(g, valeur) {            // courbe fermée lisse autour du cercle
+      const cx = g.x + g.L / 2, cy = g.y + g.H / 2, P = [];
+      for (let i = 0; i < D; i++) {
+        const r = R0 + ECH * valeur(i), a = (2 * Math.PI * i) / D - Math.PI / 2;
+        P.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+      }
+      ctx.beginPath();
+      ctx.moveTo((P[D - 1][0] + P[0][0]) / 2, (P[D - 1][1] + P[0][1]) / 2);
+      for (let i = 0; i < D; i++) {
+        const q = P[(i + 1) % D];
+        ctx.quadraticCurveTo(P[i][0], P[i][1], (P[i][0] + q[0]) / 2, (P[i][1] + q[1]) / 2);
+      }
+      ctx.stroke();
+    }
+    lecteur(racine, T, 9, function (s) {
+      const f = Math.min(Math.floor(s), T - 2), u = Math.min(s - f, 1);
+      ctx.clearRect(0, 0, L, H);
+      for (const nom of ["brut", "regle"]) {
+        const g = cadres[nom], cx = g.x + g.L / 2, cy = g.y + g.H / 2;
+        cadre(ctx, g, titres[nom], COUL[nom]);
+        ctx.save();
+        ctx.beginPath(); ctx.rect(g.x + 1, g.y + 1, g.L - 2, g.H - 2); ctx.clip();
+        ctx.strokeStyle = COUL.filet;
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.arc(cx, cy, R0, 0, 2 * Math.PI); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.strokeStyle = COUL[nom];
+        ctx.lineWidth = 1;
+        ctx.globalAlpha = 0.6;
+        const E = nuages[nom];
+        for (let m = 0; m < G; m++) {
+          courbe(g, (i) => mixe(E[(f * G + m) * D + i], E[((f + 1) * G + m) * D + i], u));
+        }
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = COUL.gris;
+        const fo = u < 0.5 ? f : f + 1;       // observations de l'instant le plus proche
+        for (let i = 0; i < D; i++) {
+          const r = R0 + ECH * obs[fo * D + i], a = (2 * Math.PI * i) / D - Math.PI / 2;
+          ctx.beginPath(); ctx.arc(cx + r * Math.cos(a), cy + r * Math.sin(a), 1.7, 0, 2 * Math.PI); ctx.fill();
+        }
+        ctx.strokeStyle = COUL.encre;
+        ctx.lineWidth = 1.8;
+        courbe(g, (i) => mixe(vrai[f * D + i], vrai[(f + 1) * D + i], u));
+        ctx.restore();
+      }
+      bande(ctx, gb, {
+        n: T, log: true, ymin: 0.08, ymax: 10, curseur: s,
+        graduations: [[0.1, "0,1"], [1, "1"], [10, "10"]],
+        series: [
+          { v: d.err_brut, couleur: COUL.brut }, { v: d.disp_brut, couleur: COUL.brut, tirets: true },
+          { v: d.err_regle, couleur: COUL.regle }, { v: d.disp_regle, couleur: COUL.regle, tirets: true },
+        ],
+        titre: "Erreur de la moyenne (trait plein) et dispersion de l'ensemble (tirets), échelle logarithmique",
+        abscisse: "observations",
+      });
+      const t = Math.round(s);
+      return "Observation " + (t + 1) + " sur " + T + ". Filtre brut : erreur " + fr(d.err_brut[t], 2) + ", dispersion " +
+        fr(d.disp_brut[t], 2) + ". Filtre réglé : erreur " + fr(d.err_regle[t], 2) + ", dispersion " + fr(d.disp_regle[t], 2) + ".";
+    }, depart("l96"));
+  }
+
+  // 3. Le sous-marin ---------------------------------------------------------------------------
+  function sousMarin(racine, d) {
+    const G = d.G, T = d.T, nb = 2 * T + 1, VUE = 13;
+    const nuages = { enkf: decode(d.enkf, d.lo, d.hi), pf: decode(d.pf, d.lo, d.hi) };
+    const moy = { enkf: d.moy_enkf, pf: d.moy_pf };
+    const L = 720, H = 536;
+    const ctx = toile(racine, L, H, "Animation : nuages des deux filtres autour du sous-marin, bouées et cercles des distances mesurées.");
+    const cadres = { enkf: { x: 8, y: 26, L: 346, H: 346 }, pf: { x: 366, y: 26, L: 346, H: 346 } };
+    const titres = { enkf: "Filtre de Kalman d'ensemble", pf: "Filtre particulaire" };
+    const gb = { x: 52, y: 420, L: 656, H: 92 };
+    const nbBouees = (t) => 1 + (t > d.T1) + (t > d.T2);
+    legende(racine, [
+      [SYMB.verite, "sous-marin"],
+      [SYMB.bouee, "bouée en service"],
+      [SYMB.cercle, "distance mesurée"],
+      [SYMB.nuage(COUL.enkf), G + " des " + d.N_enkf.toLocaleString("fr-FR") + " membres"],
+      [SYMB.nuage(COUL.pf), G + " des " + d.N_pf.toLocaleString("fr-FR") + " particules"],
+      [SYMB.moyenne(COUL.encre2), "moyenne du filtre"],
+    ]);
+    lecteur(racine, nb, 4.5, function (s) {
+      const f = Math.min(Math.floor(s), nb - 2), u = Math.min(s - f, 1);
+      const t = Math.ceil((f + 1) / 2);           // instant de la mesure en cours (1..T)
+      const correction = f % 2 === 1;             // de la trame 2t - 1 (prédiction) à 2t (correction)
+      const n = nbBouees(t);
+      ctx.clearRect(0, 0, L, H);
+      for (const nom of ["enkf", "pf"]) {
+        const g = cadres[nom];
+        const fx = (x) => g.x + ((x + VUE) / (2 * VUE)) * g.L, fy = (y) => g.y + g.H - ((y + VUE) / (2 * VUE)) * g.H;
+        const km = g.L / (2 * VUE);
+        cadre(ctx, g, titres[nom], COUL[nom]);
+        ctx.save();
+        ctx.beginPath(); ctx.rect(g.x + 1, g.y + 1, g.L - 2, g.H - 2); ctx.clip();
+        // cercles des distances mesurées, visibles pendant la correction
+        ctx.strokeStyle = COUL.gris;
+        ctx.lineWidth = 1;
+        const tm = correction ? t : t - 1;                  // dernière mesure faite ; estompée pendant la prédiction
+        ctx.globalAlpha = correction ? 1 : 0.45;
+        if (tm >= 1) {
+          for (let b = 0; b < nbBouees(tm); b++) {
+            ctx.beginPath();
+            ctx.arc(fx(d.bouees[b][0]), fy(d.bouees[b][1]), d.mesures[tm - 1][b] * km, 0, 2 * Math.PI);
+            ctx.stroke();
+          }
+        }
+        ctx.globalAlpha = 1;
+        const saut = nom === "pf" && correction;
+        const A = nuages[nom].subarray(f * G * 2, (f + 1) * G * 2);
+        const B = nuages[nom].subarray((f + 1) * G * 2, (f + 2) * G * 2);
+        nuage(ctx, A, saut ? A : B, saut ? 0 : u, G, fx, fy, COUL[nom], 1.9);
+        // sillage et position du sous-marin (il avance pendant la prédiction)
+        const up = correction ? 1 : u, t0 = correction ? t : t - 1;
+        const X = correction ? d.verite[t][0] : mixe(d.verite[t - 1][0], d.verite[t][0], up);
+        const Y = correction ? d.verite[t][1] : mixe(d.verite[t - 1][1], d.verite[t][1], up);
+        ctx.strokeStyle = COUL.encre;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(fx(d.verite[0][0]), fy(d.verite[0][1]));
+        for (let i = 1; i <= t0; i++) ctx.lineTo(fx(d.verite[i][0]), fy(d.verite[i][1]));
+        ctx.lineTo(fx(X), fy(Y));
+        ctx.stroke();
+        for (let b = 0; b < 3; b++) {
+          const bx = fx(d.bouees[b][0]), by = fy(d.bouees[b][1]), actif = b < n;
+          ctx.beginPath(); ctx.moveTo(bx, by - 7); ctx.lineTo(bx + 6.5, by + 5); ctx.lineTo(bx - 6.5, by + 5); ctx.closePath();
+          ctx.fillStyle = actif ? COUL.encre : COUL.papier;
+          ctx.strokeStyle = actif ? COUL.papier : COUL.gris;
+          ctx.lineWidth = 1.5;
+          ctx.fill(); ctx.stroke();
+          texte(ctx, String(b + 1), bx + 10, by + 6, { taille: 13, couleur: actif ? COUL.encre : COUL.gris });
+        }
+        const tmoy = Math.floor(f / 2);               // dernière correction faite
+        if (tmoy >= 1) carre(ctx, fx(moy[nom][tmoy - 1][0]), fy(moy[nom][tmoy - 1][1]), COUL[nom]);
+        pastille(ctx, fx(X), fy(Y));
+        ctx.restore();
+      }
+      bande(ctx, gb, {
+        n: T, ymin: 0, ymax: 1, curseur: s / 2 - 1,
+        graduations: [[0, "0 %"], [0.5, "50 %"], [1, "100 %"]],
+        reperes: [[d.T1, "bouée 2"], [d.T2, "bouée 3"]],
+        series: [{ v: d.voisin_enkf, couleur: COUL.enkf }, { v: d.voisin_pf, couleur: COUL.pf }],
+        titre: "Part de chaque nuage à moins de " + fr(d.rayon, 0) + " km du sous-marin", abscisse: "minutes",
+      });
+      const tc = Math.floor(f / 2);
+      const bouees = n === 1 ? "une bouée" : n === 2 ? "deux bouées" : "trois bouées";
+      return "Minute " + t + " sur " + T + ", " + bouees + " (" + (correction ? "correction" : "prédiction") + ")." +
+        (tc >= 1 ? " À moins de " + fr(d.rayon, 0) + " km du sous-marin : ensemble " + pct(d.voisin_enkf[tc - 1]) +
+          ", particulaire " + pct(d.voisin_pf[tc - 1]) + "." : "");
+    }, depart("sm"));
+  }
+
+  // 4. Répliques parallèles -------------------------------------------------------------------
+  function octets(s) {
+    const bin = atob(s), a = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+    return a;
+  }
+  const milliers = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, "\u202f");
+
+  function parrep(racine, d) {
+    const N = d.N, T = d.T, NX = d.nx, NY = d.ny, W = N + 1;
+    const pos = octets(d.pos), statut = octets(d.statut);
+    const DECOR = 0, DEPH = 1, PAR = 2, SORTIE = 3, PRETE = 2, GAGNANTE = 3;
+    const ORANGE = COUL.pf, BLEU = COUL.enkf, PALE = "#b9b9b4", FOND = "#f1f0ec";
+    const COULEUR = [COUL.encre2, PALE, BLEU];            // une couleur par étape
+    const C = 380, cw = C / NX, ch = C / NY;              // la carte : une toile carrée de côté logique C
+    const X = (i) => (i + 0.5) * cw, Y = (j) => C - (j + 0.5) * ch;
+    const nomPuits = (e) => "puits " + (d.noms[e] === "haut" ? "du haut" : d.noms[e]);
+    // N'écrit dans la page que ce qui change, pour ne pas la recalculer à chaque trame.
+    const ecrit = (e, s) => { if (e.textContent !== s) e.textContent = s; };
+    const style = (e, prop, v) => { if (e.style[prop] !== v) e.style[prop] = v; };
+
+    // Tout le texte de la scène est du texte de la page (HTML) ; les toiles ne portent que les dessins.
+    const haut = el("div", { class: "pr-haut" }, racine);
+    const cadre = el("div", { class: "pr-carte" }, haut);
+    const ctx = toile(cadre, C, C, "Animation : la méthode des répliques parallèles sur un paysage d'énergie à trois puits.");
+    for (let e = 0; e < 3; e++) {
+      const m = d.minima[e], nom = el("span", { class: "pr-puits" }, cadre, nomPuits(e));
+      nom.style.left = (X(m[0]) / C) * 100 + "%";
+      nom.style.top = (Y(m[1] + (e === 1 ? 7 : -9)) / C) * 100 + "%";
+    }
+    const etapes = [
+      ["1. Décorrélation", "La trajectoire de référence avance seule. Elle doit passer " + d.t_corr + " pas de suite dans le même état."],
+      ["2. Déphasage", N + " répliques partent du même point. Chacune doit passer " + d.t_phase + " pas de suite dans l'état, sinon elle repart."],
+      ["3. Étape parallèle", "Les " + N + " répliques avancent ensemble. La première sortie arrête tout et donne le nouvel état."],
+    ];
+    const liste = el("ol", { class: "pr-etapes" }, haut);
+    const vues = etapes.map(function (etape, e) {
+      const li = el("li", {}, liste);
+      el("strong", {}, li, etape[0]);
+      el("p", {}, li, etape[1]);
+      const jauge = el("div", { class: "pr-jauge" }, li), plein = el("div", {}, jauge);
+      plein.style.background = COULEUR[e];
+      return { li: li, plein: plein, note: el("p", { class: "pr-note" }, li) };
+    });
+
+    // Les deux barres de temps : une toile très basse par barre, étirée par la feuille de style.
+    const temps = el("div", { class: "pr-temps" }, racine), LB = 1120;
+    function piste(nom) {
+      el("span", { class: "pr-nom" }, temps, nom);
+      const p = el("div", { class: "pr-piste" }, temps);
+      const c = el("canvas", { "aria-hidden": "true" }, p);
+      c.width = LB; c.height = 4;
+      return { g: c.getContext("2d"), valeur: el("span", { class: "pr-valeur" }, p) };
+    }
+    const pistes = [piste("Temps simulé"), piste("Temps de calcul")];
+    const tmax = d.tsim[T - 1], pasGrad = tmax > 30000 ? 10000 : 5000;
+    el("span", {}, temps);
+    const axe = el("div", { class: "pr-axe" }, temps);
+    for (let t = 0; t <= tmax; t += pasGrad) el("span", {}, axe, milliers(t)).style.left = (t / tmax) * 100 + "%";
+    el("span", {}, temps);
+    el("div", { class: "pr-unite" }, temps, "nombre de pas de la chaîne");
+
+    legende(racine, [
+      [SYMB.verite, "trajectoire de référence"],
+      [SYMB.nuage(BLEU), "répliques"],
+      [`<circle cx="13" cy="7" r="5.5" fill="${ORANGE}" stroke="${COUL.papier}" stroke-width="1.5"/>`, "première réplique à sortir"],
+      [`<rect x="2" y="3" width="22" height="8" fill="${COUL.encre2}"/>`, "pas simulés un par un"],
+      [`<rect x="2" y="3" width="22" height="8" fill="${PALE}"/>`, "déphasage"],
+      [`<rect x="2" y="3" width="22" height="8" fill="${BLEU}"/>`, "pas simulés en parallèle"],
+    ]);
+
+    // Paysage : plus le potentiel est bas, plus le gris est sombre ; une image par état actif.
+    function paysage(actif) {
+      const c = document.createElement("canvas"), k = 2;
+      c.width = C * k; c.height = C * k;
+      const g = c.getContext("2d");
+      g.scale(k, k);
+      for (let i = 0; i < NX; i++) {
+        for (let j = 0; j < NY; j++) {
+          const v = Math.max(0, Math.min(1, (Math.min(d.V[i * NY + j], 1) + 9) / 10));
+          let ton = 95 + 150 * v;
+          if (d.etiq[i * NY + j] !== actif) ton = 255 - (255 - ton) * 0.4;
+          ton = Math.round(ton);
+          g.fillStyle = "rgb(" + ton + "," + ton + "," + (ton - 3) + ")";
+          g.fillRect(i * cw - 0.3, C - (j + 1) * ch - 0.3, cw + 0.6, ch + 0.6);
+        }
+      }
+      g.strokeStyle = COUL.papier;
+      g.lineWidth = 2.2;
+      g.beginPath();
+      for (let i = 0; i < NX; i++) {
+        for (let j = 0; j < NY; j++) {
+          const e = d.etiq[i * NY + j];
+          if (i + 1 < NX && d.etiq[(i + 1) * NY + j] !== e) { g.moveTo((i + 1) * cw, C - j * ch); g.lineTo((i + 1) * cw, C - (j + 1) * ch); }
+          if (j + 1 < NY && d.etiq[i * NY + j + 1] !== e) { g.moveTo(i * cw, C - (j + 1) * ch); g.lineTo((i + 1) * cw, C - (j + 1) * ch); }
+        }
+      }
+      g.stroke();
+      return c;
+    }
+    const fonds = [0, 1, 2].map(paysage);
+    const gigue = new Float32Array(2 * W);
+    for (let w = 1; w < W; w++) {             // décalage fixe de chaque réplique, pour les distinguer
+      gigue[2 * w] = (((w * 7919) % 97) / 97 - 0.5) * 0.6;
+      gigue[2 * w + 1] = (((w * 104729) % 89) / 89 - 0.5) * 0.6;
+    }
+    function point(f, u, w) {
+      const a = 2 * (f * W + w), b = 2 * (Math.min(f + 1, T - 1) * W + w);
+      return [X(mixe(pos[a], pos[b], u) + gigue[2 * w]), Y(mixe(pos[a + 1], pos[b + 1], u) + gigue[2 * w + 1])];
+    }
+
+    // Suites de trames d'une même étape, pour les deux barres de temps.
+    const suites = [];
+    for (let f = 0; f < T; f++) {
+      const p = d.phase[f] === SORTIE ? PAR : d.phase[f], der = suites[suites.length - 1];
+      if (der && der.p === p && d.phase[f - 1] !== SORTIE) der.f1 = f; else suites.push({ p: p, f0: f, f1: f });
+    }
+    function barres(f) {
+      const ex = (t) => (t / tmax) * LB;
+      [d.tsim, d.mural].forEach(function (serie, k) {
+        const g = pistes[k].g, valeur = pistes[k].valeur, part = serie[f] / tmax;
+        g.fillStyle = FOND;
+        g.fillRect(0, 0, LB, 4);
+        for (const s of suites) {
+          if (s.f0 > f) break;
+          const fin = Math.min(f, s.f1), t0 = s.f0 ? serie[s.f0 - 1] : 0;
+          g.fillStyle = COULEUR[s.p];
+          if (serie[fin] > t0) g.fillRect(ex(t0), 0, Math.max(ex(serie[fin]) - ex(t0), 0.9), 4);
+        }
+        // La valeur suit le bout de la barre ; près du bord droit, elle passe à l'intérieur, en blanc.
+        const dedans = part > 0.84;
+        ecrit(valeur, milliers(serie[f]) + " pas");
+        style(valeur, "left", dedans ? "auto" : "calc(" + part * 100 + "% + .4em)");
+        style(valeur, "right", dedans ? "calc(" + (1 - part) * 100 + "% + .4em)" : "auto");
+        style(valeur, "color", dedans ? COUL.papier : "");
+      });
+    }
+
+    // Les trois étapes, à droite de la carte ; l'étape en cours est en noir, avec sa jauge.
+    function panneau(f) {
+      const p = d.phase[f] === SORTIE ? PAR : d.phase[f];
+      vues.forEach(function (v, e) {
+        const actif = e === p;
+        v.li.classList.toggle("actif", actif);
+        v.note.classList.toggle("sortie", actif && d.phase[f] === SORTIE);
+        let part = 0, note = "";
+        if (actif) {
+          if (e === DECOR) { part = d.compteur[f] / d.t_corr; note = d.compteur[f] + " pas sur " + d.t_corr + ", " + nomPuits(d.etat[f]); }
+          else if (e === DEPH) { part = d.compteur[f] / N; note = d.compteur[f] + " répliques prêtes sur " + N; }
+          else { part = 1; note = "pas " + d.compteur[f] + " : + " + N + " pas d'horloge par pas de calcul"; }
+          if (d.phase[f] === SORTIE) {
+            const c = d.cycles.find((c) => f <= c.fin && f >= c.parallele);
+            note = "sortie : M = " + c.M + ", K = " + c.K + ", horloge + " + N + " × " + (c.M - 1) + " + " + c.K + " pas";
+          }
+        }
+        style(v.plein, "width", Math.min(part, 1) * 100 + "%");
+        ecrit(v.note, note);
+      });
+    }
+
+    lecteur(racine, T, 60, function (s) {
+      const f = Math.min(Math.floor(s), T - 1), u = Math.min(s - f, 1), ph = d.phase[f];
+      ctx.clearRect(0, 0, C, C);
+      ctx.drawImage(fonds[d.etat[f]], 0, 0, C, C);
+      if (ph !== DECOR) {
+        let gagnante = -1;
+        ctx.strokeStyle = COUL.papier;
+        ctx.lineWidth = 1;
+        for (let w = 1; w < W; w++) {
+          const st = statut[f * N + w - 1];
+          if (st === GAGNANTE) { gagnante = w; continue; }
+          const q = point(f, ph === SORTIE ? 0 : u, w);
+          ctx.globalAlpha = st === PRETE ? 0.4 : 0.9;
+          ctx.fillStyle = BLEU;
+          ctx.beginPath(); ctx.arc(q[0], q[1], 3.6, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+        if (gagnante > 0) {
+          const q = point(f, 0, gagnante);
+          ctx.fillStyle = ORANGE;
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(q[0], q[1], 7, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+        } else {                              // la référence attend : anneau vide
+          const q = point(f, 0, 0);
+          ctx.strokeStyle = COUL.encre;
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(q[0], q[1], 5.5, 0, 2 * Math.PI); ctx.stroke();
+        }
+      } else {
+        const q = point(f, d.phase[Math.min(f + 1, T - 1)] === DECOR ? u : 0, 0);
+        pastille(ctx, q[0], q[1]);
+      }
+      panneau(f);
+      barres(f);
+      return "Pas de calcul " + milliers(d.mural[f]) + " sur " + milliers(d.mural[T - 1]) + ". Temps simulé : " +
+        milliers(d.tsim[f]) + " pas, soit " + fr(d.tsim[f] / Math.max(d.mural[f], 1), 1) + " fois le temps de calcul.";
+    }, depart("pr"));
+  }
+
+  // 5. Déchiffrement ---------------------------------------------------------------------------
+  // Une trame par échange accepté : la clé et le texte ne changent qu'à ces instants.
+  function dechiffrement(racine, d) {
+    const ALPHA = " abcdefghijklmnopqrstuvwxyz", K = ALPHA.length, P = d.pas.length;
+    const COLS = 50, LIGNES = Math.ceil(d.L / COLS);
+    const L = 720, tx = 10, cw = 14, ch = 24, ty = 6, ky = ty + LIGNES * ch + 22, H = ky + 236;
+    const FAUX = "#fde6d8", ENCRE_FAUX = "#a8420c", ECHANGE = "#cfe3fa";
+    const MONO = '"DejaVu Sans Mono", Menlo, Consolas, "Liberation Mono", monospace';
+    const ctx = toile(racine, L, H, "Animation : un message codé de " + d.L +
+      " caractères devient lisible à mesure que la chaîne de Metropolis échange des lettres de la clé.");
+    const carre = (c) => `<rect x="6" y="1" width="14" height="12" fill="${c}" stroke="${COUL.gris}" stroke-width=".7"/>`;
+    legende(racine, [[carre(COUL.papier), "symbole bien déchiffré"], [carre(FAUX), "symbole mal déchiffré"],
+                     [carre(ECHANGE), "échange qui vient d'être accepté"]]);
+
+    // Clé et proportion de caractères corrects après chaque échange ; l à chaque proposition.
+    const cles = [d.initiale];
+    for (const [, i, j] of d.pas) {
+      const c = cles[cles.length - 1].slice();
+      [c[i], c[j]] = [c[j], c[i]];
+      cles.push(c);
+    }
+    const justes = cles.map((c) => d.msg.filter((a) => c[a] === d.vraie[a]).length / d.L);
+    const present = new Set(d.msg);
+    const temps = [0].concat(d.pas.map((p) => p[0]));
+    const logv = [];
+    for (let t = 0, q = 0, l = d.l0; t <= d.fin; t++) {
+      while (q < P && d.pas[q][0] <= t) l = d.pas[q++][3];
+      logv.push(l);
+    }
+    const cible = logv.map(() => d.l_vraie);
+    const ymin = Math.floor(Math.min.apply(null, logv) / 500) * 500;
+    const moins = (v) => "\u2212" + milliers(-v);
+    const grad = [];
+    for (let v = -1000; v >= ymin; v -= 1000) grad.push([v, moins(v)]);
+
+    function lettre(c, x, y, taille, couleur) {
+      ctx.font = taille + "px " + MONO;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = couleur;
+      ctx.fillText(c, x, y);
+    }
+
+    lecteur(racine, P + 1, 6, function (s) {
+      const f = Math.min(Math.floor(s), P), cle = cles[f];
+      const suivant = temps[Math.min(f + 1, P)];
+      const t = f === P ? d.fin : Math.floor(mixe(temps[f], suivant, s - f));
+      const echange = f > 0 && f < P ? [d.pas[f - 1][1], d.pas[f - 1][2]] : [];
+      const fond = (a) => (echange.includes(a) ? ECHANGE : cle[a] === d.vraie[a] ? null : FAUX);
+      const encre = (a) => (cle[a] === d.vraie[a] ? COUL.encre : ENCRE_FAUX);
+      ctx.clearRect(0, 0, L, H);
+
+      for (let k = 0; k < d.L; k++) {
+        const a = d.msg[k], x = tx + (k % COLS) * cw, y = ty + Math.floor(k / COLS) * ch, c = fond(a);
+        if (c) { ctx.fillStyle = c; ctx.fillRect(x, y + 1, cw + 0.3, ch - 2); }
+        lettre(ALPHA[cle[a]], x + cw / 2, y + ch / 2 + 1, 19, encre(a));
+      }
+
+      const kx = 88, kw = 23;
+      texte(ctx, "Symbole codé", kx - 8, ky + 15, { taille: 12.5, couleur: COUL.encre2, alignement: "right" });
+      texte(ctx, "Clé", kx - 8, ky + 40, { taille: 12.5, couleur: COUL.encre2, alignement: "right" });
+      for (let a = 0; a < K; a++) {
+        const x = kx + a * kw, la = present.has(a), c = la ? fond(a) : null;
+        lettre(a ? ALPHA[a] : "\u2423", x + kw / 2, ky + 11, 15, la ? COUL.encre2 : "#bdbdb8");
+        if (c) { ctx.fillStyle = c; ctx.fillRect(x, ky + 24, kw, 24); }
+        ctx.strokeStyle = COUL.filet;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x + 0.5, ky + 24.5, kw, 23);
+        lettre(cle[a] ? ALPHA[cle[a]] : "\u2423", x + kw / 2, ky + 37, 16, la ? encre(a) : "#bdbdb8");
+      }
+
+      bande(ctx, { x: 60, y: ky + 92, L: 640, H: 112 }, {
+        n: d.fin + 1, ymin: ymin, ymax: -1000, curseur: t, graduations: grad,
+        reperes: [1, 2, 3, 4, 5].map((k) => k * (d.fin > 2000 ? 1000 : 500)).filter((v) => v < d.fin).map((v) => [v, milliers(v)]),
+        series: [{ v: cible, couleur: COUL.encre2, tirets: true }, { v: logv, couleur: COUL.enkf }],
+        titre: "Log-vraisemblance du texte déchiffré (en tirets : celle du vrai message)", abscisse: "propositions",
+      });
+      return "Proposition " + milliers(t) + " sur " + milliers(d.fin) + ", " + f + (f > 1 ? " échanges acceptés" : " échange accepté") +
+        ", " + pct(justes[f]) + " de caractères corrects.";
+    }, depart("de"));
+  }
+
+  // 6. Ising : Metropolis et Wolff à coût égal ---------------------------------------------------
+  // Le temps est le coût, en balayages (L x L visites de spin) ; un site ajouté à l'amas compte pour une visite.
+  function ising(racine, d) {
+    const L = d.L, N = L * L, T = d.T, cote = 384, HAUT = "#33475b", BAS = "#e4e2da", AMAS = COUL.pf;
+    const rvb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+    const tons = [rvb(BAS), rvb(HAUT), rvb(AMAS)];
+    const bits = octets(d.metropolis), brut = octets(d.sites), taille = N / 8;
+    const site = (q) => brut[2 * q] | (brut[2 * q + 1] << 8);
+    const lit = (f) => Uint8Array.from({ length: N }, (_, k) => (bits[f * taille + (k >> 3)] >> (7 - (k & 7))) & 1);
+
+    // Wolff : début de chaque amas et configuration avant qu'il soit retourné.
+    const debut = [0], confs = [lit(0)];
+    for (const n of d.tailles) {
+      const c = confs[confs.length - 1].slice(), q0 = debut[debut.length - 1];
+      for (let q = q0; q < q0 + n; q++) c[site(q)] ^= 1;
+      debut.push(q0 + n);
+      confs.push(c);
+    }
+
+    const haut = el("div", { class: "is-haut" }, racine);
+    function panneau(titre, description) {
+      const p = el("div", {}, haut);
+      el("strong", {}, p, titre);
+      const ctx = toile(p, cote, cote, description);
+      return { ctx: ctx, note: el("p", {}, p) };
+    }
+    const metro = panneau("Metropolis", "Configuration de l'algorithme de Metropolis : les domaines bougent à peine.");
+    const wolff = panneau("Wolff", "Configuration de l'algorithme de Wolff : des amas entiers se retournent.");
+    const tampon = document.createElement("canvas");
+    tampon.width = tampon.height = L;
+    const tctx = tampon.getContext("2d"), image = tctx.createImageData(L, L);
+    function grille(ctx, c, q0, q1) {          // sites q0 à q1 - 1 : amas en construction
+      const pose = (k, t) => { for (let i = 0; i < 3; i++) image.data[4 * k + i] = t[i]; image.data[4 * k + 3] = 255; };
+      for (let k = 0; k < N; k++) pose(k, tons[c[k]]);
+      for (let q = q0; q < q1; q++) pose(site(q), tons[2]);
+      tctx.putImageData(image, 0, 0);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(tampon, 0, 0, cote, cote);
+    }
+
+    const pave = (c) => `<rect x="6" y="1" width="14" height="12" fill="${c}" stroke="${COUL.gris}" stroke-width=".7"/>`;
+    legende(racine, [[pave(HAUT), "spin +1"], [pave(BAS), "spin −1"], [pave(AMAS), "amas en construction"]]);
+
+    // Aimantation des deux chaînes, en fonction du coût.
+    el("p", { class: "is-titre" }, racine, "Aimantation moyenne par spin");
+    const zone = el("div", { class: "is-courbe" }, racine);
+    const ord = el("div", { class: "is-ord" }, zone);
+    for (const v of ["1", "0", "−1"]) el("span", {}, ord, v);
+    const lc = 660, hc = 110;
+    const g = toile(zone, lc, hc, "Aimantation des deux chaînes en fonction du coût.");
+    const abs = el("div", { class: "is-abs" }, zone);
+    for (let k = 0; k <= 4; k++) el("span", {}, abs, String((k * T) / 4));
+    el("p", { class: "is-unite" }, racine, "coût, en balayages du réseau");
+    legende(racine, [[SYMB.trait(HAUT), "Metropolis"], [SYMB.trait(COUL.enkf), "Wolff"]]);
+    const fx = (c) => 1 + (c / T) * (lc - 2), fy = (m) => hc / 2 - (m / N) * (hc / 2 - 2);
+    function courbes(c) {
+      g.clearRect(0, 0, lc, hc);
+      g.strokeStyle = COUL.filet;
+      g.lineWidth = 1;
+      for (const m of [-N, 0, N]) { g.beginPath(); g.moveTo(0, fy(m)); g.lineTo(lc, fy(m)); g.stroke(); }
+      g.save();
+      g.lineWidth = 2;
+      for (const plein of [false, true]) {     // la suite de la trajectoire est estompée
+        g.save();
+        g.globalAlpha = plein ? 1 : 0.18;
+        if (plein) { g.beginPath(); g.rect(0, 0, fx(c), hc); g.clip(); }
+        g.strokeStyle = COUL.enkf;
+        g.beginPath();
+        d.m_wolff.forEach((m, k) => {
+          const x = fx(debut[k] / N);
+          if (k) { g.lineTo(x, fy(d.m_wolff[k - 1])); g.lineTo(x, fy(m)); } else g.moveTo(x, fy(m));
+        });
+        g.stroke();
+        g.strokeStyle = HAUT;
+        g.beginPath();
+        d.m_metropolis.forEach((m, f) => { if (f) g.lineTo(fx(f / d.sous), fy(m)); else g.moveTo(fx(0), fy(m)); });
+        g.stroke();
+        g.restore();
+      }
+      g.restore();
+      g.strokeStyle = COUL.encre;
+      g.lineWidth = 1;
+      g.beginPath(); g.moveTo(fx(c), 0); g.lineTo(fx(c), hc); g.stroke();
+    }
+
+    let vu = -1, conf = null;
+    lecteur(racine, T * d.sous + 1, 5, function (s) {
+      const f = Math.min(Math.floor(s), T * d.sous), c = s / d.sous, visites = Math.min(Math.floor(c * N), T * N);
+      if (f !== vu) { conf = lit(f); vu = f; grille(metro.ctx, conf, 0, 0); }
+      let a = 0;
+      while (a + 1 < d.tailles.length && debut[a + 1] <= visites) a++;
+      grille(wolff.ctx, confs[a], debut[a], visites);
+      metro.note.textContent = milliers(visites) + " spins proposés un par un";
+      wolff.note.textContent = "amas nᵒ " + (a + 1) + " : " + milliers(visites - debut[a]) + " spins";
+      courbes(c);
+      return "Coût : " + fr(c, 1) + " balayages sur " + T + ". Aimantation : " + fr(d.m_metropolis[f] / N, 2).replace("-", "−") +
+        " (Metropolis), " + fr(d.m_wolff[a] / N, 2).replace("-", "−") + " (Wolff).";
+    }, depart("is"));
+  }
+
+  function installe() {
+    const scenes = [["anim-l63", "donnees-l63", lorenz63], ["anim-l96", "donnees-l96", lorenz96],
+                    ["anim-sous-marin", "donnees-sous-marin", sousMarin], ["anim-parrep", "donnees-parrep", parrep],
+                    ["anim-dechiffrement", "donnees-dechiffrement", dechiffrement], ["anim-ising", "donnees-ising", ising]];
+    for (const [id, idDonnees, construit] of scenes) {
+      const fig = document.getElementById(id), d = lire(idDonnees);
+      if (!fig || !d) continue;
+      const scene = fig.querySelector(".scene");
+      scene.textContent = "";
+      try {
+        construit(scene, d);
+      } catch (e) {
+        scene.textContent = "L'animation n'a pas pu être construite : " + e.message;
+      }
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", installe); else installe();
+})();
+
+</script>
+
 <nav class="pager">
-  <a href="https://su-mnp.github.io/sujets/01/">← 1. Déchiffrer un message codé par MCMC</a>
-  <a href="https://su-mnp.github.io/sujets/03/">3. Échantillonnage exact : le couplage par le passé →</a>
+  <a href="https://su-mnp.github.io/sujets/01/">← 1. Dynamique moléculaire : la méthode des répliques parallèles</a>
+  <a href="https://su-mnp.github.io/sujets/03/">3. Modèle d’Ising : algorithmes de clusters et transition de phase →</a>
 </nav>
 <p class="retour"><a href="https://su-mnp.github.io/sujets">↑ Tous les sujets</a></p>
 

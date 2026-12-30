@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Tempering parallèle et métastabilité · Méthodes numériques probabilistes</title>
+  <title>Échantillonnage exact : le couplage par le passé · Méthodes numériques probabilistes</title>
   <link rel="icon" type="image/png" href="https://su-mnp.github.io/img/favicon.png">
   <meta name="description" content="Voie projet du cours de méthodes numériques probabilistes — M2 Mathématiques de la modélisation, Sorbonne Université">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
@@ -34,20 +34,20 @@
   <main class="wrap">
     
 <p class="num">Sujet 4 <span class="ia">Assisté par IA</span></p>
-<h1>Tempering parallèle et métastabilité</h1>
+<h1>Échantillonnage exact : le couplage par le passé</h1>
 <article class="sujet">
-<p><strong>Contexte.</strong> À basse température, une mesure de Gibbs à plusieurs modes piège l’algorithme de Metropolis dans l’un d’eux pendant un temps exponentiellement long. Le tempering parallèle fait évoluer des répliques à plusieurs températures et propose des échanges entre elles.</p><p><strong>Travail demandé.</strong> On étudie le modèle de Curie–Weiss (exercice 4.5.2 du polycopié). Sous l’algorithme de Metropolis, le nombre de spins positifs est une chaîne de naissance et de mort : en déduire la loi exacte de l’aimantation et le temps moyen de passage d’un mode à l’autre, et les comparer aux simulations. Programmer le tempering parallèle et justifier qu’il laisse invariante la mesure produit. Comparer les deux algorithmes à coût égal, sur une observable sensible aux deux modes, en mesurant l’erreur sur des exécutions indépendantes.</p><p><strong>Pour aller plus loin.</strong> Nombre de répliques nécessaires en fonction du nombre de spins ; tempering simulé ; modèle d’Ising en dimension deux.</p>
+<p><strong>Contexte.</strong> Après un nombre fini de pas, une chaîne de Markov ne fournit qu’un échantillon approché de sa loi stationnaire. L’algorithme de Propp et Wilson utilise des copies couplées de la chaîne, lancées de plus en plus loin dans le passé, pour produire des tirages suivant <em>exactement</em> cette loi.</p><p><strong>Travail demandé.</strong> Comprendre et justifier l’algorithme, à partir de l’exercice 4.5.4 du polycopié. Le programmer pour l’échantillonneur de Gibbs du modèle d’Ising, en exploitant la monotonie pour ne suivre que deux chaînes. Vérifier l’exactitude par énumération sur une grille <math><mn>4</mn><mo lspace="0.2222222222222222em" rspace="0.2222222222222222em">×</mo><mn>4</mn></math>, et montrer sur un exemple que deux variantes « naturelles » sont biaisées : s’arrêter à la première coalescence vers le futur, et tirer de nouveaux aléas à chaque retour en arrière. Étudier le temps de coalescence en fonction de la taille et de la température.</p><p><strong>Pour aller plus loin.</strong> Estimateurs sans biais par couplage décalé (Jacob et al.), et bornes sur la distance à l’équilibre qui s’en déduisent ; comparaison avec une longue chaîne, à coût égal.</p>
 
 <h2>Lectures</h2>
 <div class="lectures">
-<ol><li>C. J. Geyer. Markov chain Monte Carlo maximum likelihood. Dans <em>Computing Science and Statistics: Proceedings of the 23rd Symposium on the Interface</em>, pages 156–163, 1991. <span class="cit">(1 446 citations)</span></li><li>E. Marinari et G. Parisi. Simulated tempering: a new Monte Carlo scheme. <em>Europhysics Letters</em>, <strong>19</strong>(6):451–458, 1992. <span class="cit">(2 171 citations)</span></li><li>D. J. Earl et M. W. Deem. Parallel tempering: theory, applications, and new perspectives. <em>Physical Chemistry Chemical Physics</em>, <strong>7</strong>(23):3910–3916, 2005. <span class="cit">(1 927 citations)</span></li></ol>
+<ol><li>J. G. Propp et D. B. Wilson. Exact sampling with coupled Markov chains and applications to statistical mechanics. <em>Random Structures &amp; Algorithms</em>, <strong>9</strong>(1-2):223–252, 1996. <span class="cit">(1 385 citations)</span></li><li>P. E. Jacob, J. O’Leary et Y. F. Atchadé. Unbiased Markov chain Monte Carlo methods with couplings. <em>Journal of the Royal Statistical Society: Series B</em>, <strong>82</strong>(3):543–600, 2020. <span class="cit">(265 citations)</span></li><li>D. A. Levin et Y. Peres. <em>Markov Chains and Mixing Times</em>. American Mathematical Society, deuxième édition, 2017. <span class="cit">(2 261 citations)</span></li></ol>
 
 </div>
 </article>
 
 <nav class="pager">
-  <a href="https://su-mnp.github.io/sujets/03/">← 3. Échantillonnage exact : le couplage par le passé</a>
-  <a href="https://su-mnp.github.io/sujets/05/">5. Filtrage particulaire →</a>
+  <a href="https://su-mnp.github.io/sujets/03/">← 3. Modèle d’Ising : algorithmes de clusters et transition de phase</a>
+  <a href="https://su-mnp.github.io/sujets/05/">5. Tempering parallèle et métastabilité →</a>
 </nav>
 <p class="retour"><a href="https://su-mnp.github.io/sujets">↑ Tous les sujets</a></p>
 

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Filtrage particulaire · Méthodes numériques probabilistes</title>
+  <title>Tempering parallèle et métastabilité · Méthodes numériques probabilistes</title>
   <link rel="icon" type="image/png" href="https://su-mnp.github.io/img/favicon.png">
   <meta name="description" content="Voie projet du cours de méthodes numériques probabilistes — M2 Mathématiques de la modélisation, Sorbonne Université">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
@@ -34,20 +34,20 @@
   <main class="wrap">
     
 <p class="num">Sujet 5 <span class="ia">Assisté par IA</span></p>
-<h1>Filtrage particulaire</h1>
+<h1>Tempering parallèle et métastabilité</h1>
 <article class="sujet">
-<p><strong>Contexte.</strong> On observe de manière bruitée une chaîne de Markov cachée, et l’on veut estimer son état présent sachant les observations passées : c’est le problème du filtrage. Le filtre particulaire combine l’échantillonnage préférentiel, appliqué séquentiellement, et un rééchantillonnage des particules.</p><p><strong>Travail demandé.</strong> Choisir une chaîne cachée à espace d’états fini, observée de manière partielle ou ambiguë, pour que le filtrage soit difficile. Le filtre exact se calcule alors par récurrence et sert de référence. Programmer le filtre particulaire, sans puis avec rééchantillonnage ; étudier l’erreur en fonction du nombre de particules et du temps ; mesurer la dégénérescence des poids par la taille effective de l’échantillon ; comparer à des tirages indépendants selon le filtre exact.</p><p><strong>Pour aller plus loin.</strong> Schémas de rééchantillonnage ; estimation sans biais de la vraisemblance, et croissance de sa variance avec la longueur de la suite d’observations ; modèle à espace d’états continu ; estimation d’un paramètre.</p>
+<p><strong>Contexte.</strong> À basse température, une mesure de Gibbs à plusieurs modes piège l’algorithme de Metropolis dans l’un d’eux pendant un temps exponentiellement long. Le tempering parallèle fait évoluer des répliques à plusieurs températures et propose des échanges entre elles.</p><p><strong>Travail demandé.</strong> On étudie le modèle de Curie–Weiss (exercice 4.5.2 du polycopié). Sous l’algorithme de Metropolis, le nombre de spins positifs est une chaîne de naissance et de mort : en déduire la loi exacte de l’aimantation et le temps moyen de passage d’un mode à l’autre, et les comparer aux simulations. Programmer le tempering parallèle et justifier qu’il laisse invariante la mesure produit. Comparer les deux algorithmes à coût égal, sur une observable sensible aux deux modes, en mesurant l’erreur sur des exécutions indépendantes.</p><p><strong>Pour aller plus loin.</strong> Nombre de répliques nécessaires en fonction du nombre de spins ; tempering simulé ; modèle d’Ising en dimension deux.</p>
 
 <h2>Lectures</h2>
 <div class="lectures">
-<ol><li>N. J. Gordon, D. J. Salmond et A. F. M. Smith. Novel approach to nonlinear/non-Gaussian Bayesian state estimation. <em>IEE Proceedings F (Radar and Signal Processing)</em>, <strong>140</strong>(2):107–113, 1993. <span class="cit">(9 472 citations)</span></li><li>G. Kitagawa. Monte Carlo filter and smoother for non-Gaussian nonlinear state space models. <em>Journal of Computational and Graphical Statistics</em>, <strong>5</strong>(1):1–25, 1996. <span class="cit">(2 953 citations)</span></li><li>A. Doucet et A. M. Johansen. A tutorial on particle filtering and smoothing: fifteen years later. Dans D. Crisan et B. Rozovsky, éditeurs, <em>The Oxford Handbook of Nonlinear Filtering</em>, pages 656–704. Oxford University Press, 2011. <span class="cit">(1 267 citations)</span></li></ol>
+<ol><li>C. J. Geyer. Markov chain Monte Carlo maximum likelihood. Dans <em>Computing Science and Statistics: Proceedings of the 23rd Symposium on the Interface</em>, pages 156–163, 1991. <span class="cit">(1 446 citations)</span></li><li>E. Marinari et G. Parisi. Simulated tempering: a new Monte Carlo scheme. <em>Europhysics Letters</em>, <strong>19</strong>(6):451–458, 1992. <span class="cit">(2 171 citations)</span></li><li>D. J. Earl et M. W. Deem. Parallel tempering: theory, applications, and new perspectives. <em>Physical Chemistry Chemical Physics</em>, <strong>7</strong>(23):3910–3916, 2005. <span class="cit">(1 927 citations)</span></li></ol>
 
 </div>
 </article>
 
 <nav class="pager">
-  <a href="https://su-mnp.github.io/sujets/04/">← 4. Tempering parallèle et métastabilité</a>
-  <a href="https://su-mnp.github.io/sujets/06/">6. Événements rares : la ruine d’un assureur →</a>
+  <a href="https://su-mnp.github.io/sujets/04/">← 4. Échantillonnage exact : le couplage par le passé</a>
+  <a href="https://su-mnp.github.io/sujets/06/">6. Filtrage particulaire →</a>
 </nav>
 <p class="retour"><a href="https://su-mnp.github.io/sujets">↑ Tous les sujets</a></p>
 

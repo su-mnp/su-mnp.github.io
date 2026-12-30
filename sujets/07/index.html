@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Finance : risque de crédit et copule gaussienne · Méthodes numériques probabilistes</title>
+  <title>Événements rares : la ruine d’un assureur · Méthodes numériques probabilistes</title>
   <link rel="icon" type="image/png" href="https://su-mnp.github.io/img/favicon.png">
   <meta name="description" content="Voie projet du cours de méthodes numériques probabilistes — M2 Mathématiques de la modélisation, Sorbonne Université">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
@@ -34,20 +34,20 @@
   <main class="wrap">
     
 <p class="num">Sujet 7 <span class="ia">Assisté par IA</span></p>
-<h1>Finance : risque de crédit et copule gaussienne</h1>
+<h1>Événements rares : la ruine d’un assureur</h1>
 <article class="sujet">
-<p><strong>Contexte.</strong> Une banque détient des prêts à un millier d’entreprises, dont les défauts sont corrélés. Dans le modèle de Li, très utilisé avant la crise de 2008, cette dépendance est décrite par une copule gaussienne à un facteur commun. Le régulateur demande la Value-at-Risk des pertes au niveau 99,9 % : c’est un quantile extrême, donc un problème d’événements rares.</p><p><strong>Travail demandé.</strong> Simuler les pertes du portefeuille, avec les copules du cours. Pour un portefeuille homogène, comparer leur loi à la formule limite de Vasicek. Estimer la probabilité de grandes pertes et la Value-at-Risk par la méthode naïve, puis par l’échantillonnage préférentiel en deux étapes de Glasserman et Li ; montrer ce qu’apporte chacune des deux étapes selon la corrélation entre les défauts.</p><p><strong>Pour aller plus loin.</strong> <em>Expected shortfall</em> ; copule de Student, qui rend les défauts simultanés plus fréquents ; sensibilité de la Value-at-Risk à la corrélation, et rôle du modèle dans la crise de 2008.</p>
+<p><strong>Contexte.</strong> Un assureur part d’un capital <math><mi>𝑢</mi></math>, encaisse des primes à taux constant et paie des sinistres aléatoires. Observée aux instants des sinistres, sa réserve est une marche aléatoire, et la probabilité de ruine décroît exponentiellement avec <math><mi>𝑢</mi></math> ; pour des sinistres de loi exponentielle, elle est connue exactement. La méthode de Monte Carlo naïve est inutilisable pour des probabilités de l’ordre de <math><msup><mn>10</mn><mrow><mo>−</mo><mn>8</mn></mrow></msup></math>.</p><p><strong>Travail demandé.</strong> Lire et résumer au moins trois des articles ci-dessous. Programmer au moins trois méthodes parmi : échantillonnage préférentiel par changement exponentiel, splitting à niveaux fixes, splitting adaptatif, entropie croisée. Les valider sur la formule exacte, puis les comparer par le produit du coût et de la variance relative, en fonction de <math><mi>𝑢</mi></math>.</p><p><strong>Pour aller plus loin.</strong> Absence de biais du splitting adaptatif ; sinistres à queue lourde (loi de Pareto), pour lesquels le changement exponentiel n’existe plus.</p>
 
 <h2>Lectures</h2>
 <div class="lectures">
-<ol><li>D. X. Li. On default correlation: a copula function approach. <em>The Journal of Fixed Income</em>, <strong>9</strong>(4):43–54, 2000. <span class="cit">(1 665 citations)</span></li><li>O. Vasicek. The distribution of loan portfolio value. <em>Risk</em>, <strong>15</strong>(12):160–162, 2002.</li><li>P. Glasserman et J. Li. Importance sampling for portfolio credit risk. <em>Management Science</em>, <strong>51</strong>(11):1643–1656, 2005. <span class="cit">(364 citations)</span></li></ol>
+<ol><li>H. Kahn et T. E. Harris. Estimation of particle transmission by random sampling. <em>National Bureau of Standards Applied Mathematics Series</em>, <strong>12</strong>:27–30, 1951.</li><li>D. Siegmund. Importance sampling in the Monte Carlo study of sequential tests. <em>The Annals of Statistics</em>, <strong>4</strong>(4):673–684, 1976. <span class="cit">(371 citations)</span></li><li>R. Y. Rubinstein. Optimization of computer simulation models with rare events. <em>European Journal of Operational Research</em>, <strong>99</strong>(1):89–112, 1997. <span class="cit">(922 citations)</span></li><li>F. Cérou et A. Guyader. Adaptive multilevel splitting for rare event analysis. <em>Stochastic Analysis and Applications</em>, <strong>25</strong>(2):417–443, 2007. <span class="cit">(364 citations)</span></li><li>S. Asmussen et D. P. Kroese. Improved algorithms for rare event simulation with heavy tails. <em>Advances in Applied Probability</em>, <strong>38</strong>(2):545–558, 2006. <span class="cit">(152 citations)</span></li></ol>
 
 </div>
 </article>
 
 <nav class="pager">
-  <a href="https://su-mnp.github.io/sujets/06/">← 6. Événements rares : la ruine d’un assureur</a>
-  <a href="https://su-mnp.github.io/sujets/08/">8. Redécoupage électoral et détection du gerrymandering →</a>
+  <a href="https://su-mnp.github.io/sujets/06/">← 6. Filtrage particulaire</a>
+  <a href="https://su-mnp.github.io/sujets/08/">8. Finance : risque de crédit et copule gaussienne →</a>
 </nav>
 <p class="retour"><a href="https://su-mnp.github.io/sujets">↑ Tous les sujets</a></p>
 

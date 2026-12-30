@@ -1453,10 +1453,110 @@
     }, depart("de"));
   }
 
+  // 6. Ising : Metropolis et Wolff à coût égal ---------------------------------------------------
+  // Le temps est le coût, en balayages (L x L visites de spin) ; un site ajouté à l'amas compte pour une visite.
+  function ising(racine, d) {
+    const L = d.L, N = L * L, T = d.T, cote = 384, HAUT = "#33475b", BAS = "#e4e2da", AMAS = COUL.pf;
+    const rvb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+    const tons = [rvb(BAS), rvb(HAUT), rvb(AMAS)];
+    const bits = octets(d.metropolis), brut = octets(d.sites), taille = N / 8;
+    const site = (q) => brut[2 * q] | (brut[2 * q + 1] << 8);
+    const lit = (f) => Uint8Array.from({ length: N }, (_, k) => (bits[f * taille + (k >> 3)] >> (7 - (k & 7))) & 1);
+
+    // Wolff : début de chaque amas et configuration avant qu'il soit retourné.
+    const debut = [0], confs = [lit(0)];
+    for (const n of d.tailles) {
+      const c = confs[confs.length - 1].slice(), q0 = debut[debut.length - 1];
+      for (let q = q0; q < q0 + n; q++) c[site(q)] ^= 1;
+      debut.push(q0 + n);
+      confs.push(c);
+    }
+
+    const haut = el("div", { class: "is-haut" }, racine);
+    function panneau(titre, description) {
+      const p = el("div", {}, haut);
+      el("strong", {}, p, titre);
+      const ctx = toile(p, cote, cote, description);
+      return { ctx: ctx, note: el("p", {}, p) };
+    }
+    const metro = panneau("Metropolis", "Configuration de l'algorithme de Metropolis : les domaines bougent à peine.");
+    const wolff = panneau("Wolff", "Configuration de l'algorithme de Wolff : des amas entiers se retournent.");
+    const tampon = document.createElement("canvas");
+    tampon.width = tampon.height = L;
+    const tctx = tampon.getContext("2d"), image = tctx.createImageData(L, L);
+    function grille(ctx, c, q0, q1) {          // sites q0 à q1 - 1 : amas en construction
+      const pose = (k, t) => { for (let i = 0; i < 3; i++) image.data[4 * k + i] = t[i]; image.data[4 * k + 3] = 255; };
+      for (let k = 0; k < N; k++) pose(k, tons[c[k]]);
+      for (let q = q0; q < q1; q++) pose(site(q), tons[2]);
+      tctx.putImageData(image, 0, 0);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(tampon, 0, 0, cote, cote);
+    }
+
+    const pave = (c) => `<rect x="6" y="1" width="14" height="12" fill="${c}" stroke="${COUL.gris}" stroke-width=".7"/>`;
+    legende(racine, [[pave(HAUT), "spin +1"], [pave(BAS), "spin −1"], [pave(AMAS), "amas en construction"]]);
+
+    // Aimantation des deux chaînes, en fonction du coût.
+    el("p", { class: "is-titre" }, racine, "Aimantation moyenne par spin");
+    const zone = el("div", { class: "is-courbe" }, racine);
+    const ord = el("div", { class: "is-ord" }, zone);
+    for (const v of ["1", "0", "−1"]) el("span", {}, ord, v);
+    const lc = 660, hc = 110;
+    const g = toile(zone, lc, hc, "Aimantation des deux chaînes en fonction du coût.");
+    const abs = el("div", { class: "is-abs" }, zone);
+    for (let k = 0; k <= 4; k++) el("span", {}, abs, String((k * T) / 4));
+    el("p", { class: "is-unite" }, racine, "coût, en balayages du réseau");
+    legende(racine, [[SYMB.trait(HAUT), "Metropolis"], [SYMB.trait(COUL.enkf), "Wolff"]]);
+    const fx = (c) => 1 + (c / T) * (lc - 2), fy = (m) => hc / 2 - (m / N) * (hc / 2 - 2);
+    function courbes(c) {
+      g.clearRect(0, 0, lc, hc);
+      g.strokeStyle = COUL.filet;
+      g.lineWidth = 1;
+      for (const m of [-N, 0, N]) { g.beginPath(); g.moveTo(0, fy(m)); g.lineTo(lc, fy(m)); g.stroke(); }
+      g.save();
+      g.lineWidth = 2;
+      for (const plein of [false, true]) {     // la suite de la trajectoire est estompée
+        g.save();
+        g.globalAlpha = plein ? 1 : 0.18;
+        if (plein) { g.beginPath(); g.rect(0, 0, fx(c), hc); g.clip(); }
+        g.strokeStyle = COUL.enkf;
+        g.beginPath();
+        d.m_wolff.forEach((m, k) => {
+          const x = fx(debut[k] / N);
+          if (k) { g.lineTo(x, fy(d.m_wolff[k - 1])); g.lineTo(x, fy(m)); } else g.moveTo(x, fy(m));
+        });
+        g.stroke();
+        g.strokeStyle = HAUT;
+        g.beginPath();
+        d.m_metropolis.forEach((m, f) => { if (f) g.lineTo(fx(f / d.sous), fy(m)); else g.moveTo(fx(0), fy(m)); });
+        g.stroke();
+        g.restore();
+      }
+      g.restore();
+      g.strokeStyle = COUL.encre;
+      g.lineWidth = 1;
+      g.beginPath(); g.moveTo(fx(c), 0); g.lineTo(fx(c), hc); g.stroke();
+    }
+
+    let vu = -1, conf = null;
+    lecteur(racine, T * d.sous + 1, 5, function (s) {
+      const f = Math.min(Math.floor(s), T * d.sous), c = s / d.sous, visites = Math.min(Math.floor(c * N), T * N);
+      if (f !== vu) { conf = lit(f); vu = f; grille(metro.ctx, conf, 0, 0); }
+      let a = 0;
+      while (a + 1 < d.tailles.length && debut[a + 1] <= visites) a++;
+      grille(wolff.ctx, confs[a], debut[a], visites);
+      metro.note.textContent = milliers(visites) + " spins proposés un par un";
+      wolff.note.textContent = "amas nᵒ " + (a + 1) + " : " + milliers(visites - debut[a]) + " spins";
+      courbes(c);
+      return "Coût : " + fr(c, 1) + " balayages sur " + T + ". Aimantation : " + fr(d.m_metropolis[f] / N, 2).replace("-", "−") +
+        " (Metropolis), " + fr(d.m_wolff[a] / N, 2).replace("-", "−") + " (Wolff).";
+    }, depart("is"));
+  }
+
   function installe() {
     const scenes = [["anim-l63", "donnees-l63", lorenz63], ["anim-l96", "donnees-l96", lorenz96],
                     ["anim-sous-marin", "donnees-sous-marin", sousMarin], ["anim-parrep", "donnees-parrep", parrep],
-                    ["anim-dechiffrement", "donnees-dechiffrement", dechiffrement]];
+                    ["anim-dechiffrement", "donnees-dechiffrement", dechiffrement], ["anim-ising", "donnees-ising", ising]];
     for (const [id, idDonnees, construit] of scenes) {
       const fig = document.getElementById(id), d = lire(idDonnees);
       if (!fig || !d) continue;

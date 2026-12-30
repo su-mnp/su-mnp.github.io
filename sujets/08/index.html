@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Redécoupage électoral et détection du gerrymandering · Méthodes numériques probabilistes</title>
+  <title>Finance : risque de crédit et copule gaussienne · Méthodes numériques probabilistes</title>
   <link rel="icon" type="image/png" href="https://su-mnp.github.io/img/favicon.png">
   <meta name="description" content="Voie projet du cours de méthodes numériques probabilistes — M2 Mathématiques de la modélisation, Sorbonne Université">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
@@ -34,20 +34,20 @@
   <main class="wrap">
     
 <p class="num">Sujet 8 <span class="ia">Assisté par IA</span></p>
-<h1>Redécoupage électoral et détection du <em>gerrymandering</em></h1>
+<h1>Finance : risque de crédit et copule gaussienne</h1>
 <article class="sujet">
-<p><strong>Contexte.</strong> Un découpage en circonscriptions est-il partisan ? Pour en juger, on échantillonne par MCMC un grand ensemble de découpages « neutres » (circonscriptions connexes, de populations proches, de formes compactes), et l’on regarde si le découpage contesté est atypique dans cet ensemble. Cette méthode est utilisée devant les tribunaux américains.</p><p><strong>Travail demandé.</strong> Sur une grille, avec des votes synthétiques, programmer une chaîne qui fait passer une cellule à la fois d’une circonscription à sa voisine, en préservant la connexité. La proposition n’est pas symétrique : calculer le rapport de Metropolis–Hastings. Valider le code sur une grille <math><mn>4</mn><mo lspace="0.2222222222222222em" rspace="0.2222222222222222em">×</mo><mn>4</mn></math>, où l’on peut énumérer tous les découpages. Étudier la loi du nombre de sièges de chaque parti, y situer des découpages construits à la main, et examiner comment la conclusion dépend du poids donné à la compacité.</p><p><strong>Pour aller plus loin.</strong> Chaîne de recombinaison (<em>ReCom</em>) : quelle loi vise-t-elle ? Comparaison des deux chaînes quand la grille grandit.</p>
+<p><strong>Contexte.</strong> Une banque détient des prêts à un millier d’entreprises, dont les défauts sont corrélés. Dans le modèle de Li, très utilisé avant la crise de 2008, cette dépendance est décrite par une copule gaussienne à un facteur commun. Le régulateur demande la Value-at-Risk des pertes au niveau 99,9 % : c’est un quantile extrême, donc un problème d’événements rares.</p><p><strong>Travail demandé.</strong> Simuler les pertes du portefeuille, avec les copules du cours. Pour un portefeuille homogène, comparer leur loi à la formule limite de Vasicek. Estimer la probabilité de grandes pertes et la Value-at-Risk par la méthode naïve, puis par l’échantillonnage préférentiel en deux étapes de Glasserman et Li ; montrer ce qu’apporte chacune des deux étapes selon la corrélation entre les défauts.</p><p><strong>Pour aller plus loin.</strong> <em>Expected shortfall</em> ; copule de Student, qui rend les défauts simultanés plus fréquents ; sensibilité de la Value-at-Risk à la corrélation, et rôle du modèle dans la crise de 2008.</p>
 
 <h2>Lectures</h2>
 <div class="lectures">
-<ol><li>B. Fifield, M. Higgins, K. Imai et A. Tarr. Automated redistricting simulation using Markov chain Monte Carlo. <em>Journal of Computational and Graphical Statistics</em>, <strong>29</strong>(4):715–728, 2020. <span class="cit">(106 citations)</span></li><li>G. Herschlag, H. S. Kang, J. Luo, C. V. Graves, S. Bangia, R. Ravier et J. C. Mattingly. Quantifying gerrymandering in North Carolina. <em>Statistics and Public Policy</em>, <strong>7</strong>(1):30–38, 2020. <span class="cit">(108 citations)</span></li><li>D. DeFord, M. Duchin et J. Solomon. Recombination: a family of Markov chains for redistricting. <em>Harvard Data Science Review</em>, <strong>3</strong>(1), 2021. <span class="cit">(200 citations)</span></li></ol>
+<ol><li>D. X. Li. On default correlation: a copula function approach. <em>The Journal of Fixed Income</em>, <strong>9</strong>(4):43–54, 2000. <span class="cit">(1 665 citations)</span></li><li>O. Vasicek. The distribution of loan portfolio value. <em>Risk</em>, <strong>15</strong>(12):160–162, 2002.</li><li>P. Glasserman et J. Li. Importance sampling for portfolio credit risk. <em>Management Science</em>, <strong>51</strong>(11):1643–1656, 2005. <span class="cit">(364 citations)</span></li></ol>
 
 </div>
 </article>
 
 <nav class="pager">
-  <a href="https://su-mnp.github.io/sujets/07/">← 7. Finance : risque de crédit et copule gaussienne</a>
-  <a href="https://su-mnp.github.io/sujets/09/">9. Fiabilité d’un réseau →</a>
+  <a href="https://su-mnp.github.io/sujets/07/">← 7. Événements rares : la ruine d’un assureur</a>
+  <a href="https://su-mnp.github.io/sujets/09/">9. Redécoupage électoral et détection du gerrymandering →</a>
 </nav>
 <p class="retour"><a href="https://su-mnp.github.io/sujets">↑ Tous les sujets</a></p>
 
