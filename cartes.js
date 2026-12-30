@@ -1,0 +1,162 @@
+/* Vignettes animées des cartes de la page des sujets (données : scripts/cartes.py).
+   Purement décoratives : elles s'arrêtent hors de l'écran, et restent fixes si le système demande
+   de réduire les animations. Pour vérifier un instant donné, en pause : #t=6.5 (secondes) dans l'adresse. */
+(function () {
+  "use strict";
+  const L = 420, H = 150, ENCRE = "#1a1a1a", BLEU = "#257de0", ORANGE = "#f47230";
+  const donnees = JSON.parse(document.getElementById("donnees-cartes").textContent);
+  const octets = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  const disque = (g, x, y, r, c) => {
+    g.fillStyle = c; g.strokeStyle = "#ffffff"; g.lineWidth = 1.2;
+    g.beginPath(); g.arc(x, y, r, 0, 2 * Math.PI); g.fill(); g.stroke();
+  };
+
+  // Chaque vignette : { duree (secondes), fixe (instant montré sans animation), dessine(g, t) }.
+  const vignettes = {
+    parrep(d) {
+      const pos = octets(d.pos), j0 = 7, j1 = 36, cw = L / d.nx, ch = H / (j1 - j0), PAR_S = 22;
+      const X = (i) => (i + 0.5) * cw, Y = (j) => H - (j - j0 + 0.5) * ch;
+      const fond = document.createElement("canvas");
+      fond.width = 2 * L; fond.height = 2 * H;
+      const f = fond.getContext("2d");
+      f.scale(2, 2);
+      for (let i = 0; i < d.nx; i++) for (let j = j0; j < j1; j++) {
+        const v = Math.max(0, Math.min(1, (Math.min(d.V[i * d.ny + j], 1) + 9) / 10)), u = 1 - v;
+        f.fillStyle = `rgb(${250 - 95 * u},${251 - 70 * u},${253 - 35 * u})`;
+        f.fillRect(i * cw - 0.3, H - (j - j0 + 1) * ch - 0.3, cw + 0.6, ch + 0.6);
+      }
+      f.strokeStyle = "#ffffff"; f.lineWidth = 2; f.beginPath();
+      for (let i = 0; i < d.nx; i++) for (let j = j0; j < j1; j++) {
+        const e = d.etiq[i * d.ny + j], y = H - (j - j0) * ch;
+        if (i + 1 < d.nx && d.etiq[(i + 1) * d.ny + j] !== e) { f.moveTo((i + 1) * cw, y); f.lineTo((i + 1) * cw, y - ch); }
+        if (j + 1 < j1 && d.etiq[i * d.ny + j + 1] !== e) { f.moveTo(i * cw, y - ch); f.lineTo((i + 1) * cw, y - ch); }
+      }
+      f.stroke();
+      const fin = (d.nb - 1) / PAR_S;
+      return { duree: fin + 2, fixe: fin, dessine(g, t) {
+        const s = Math.min(t * PAR_S, d.nb - 1), a = Math.floor(s), b = Math.min(a + 1, d.nb - 1), u = s - a;
+        const point = (w) => {
+          const p = 2 * (a * d.W + w), q = 2 * (b * d.W + w);
+          const dx = w ? ((w * 7919) % 97) / 97 - 0.5 : 0, dy = w ? ((w * 104729) % 89) / 89 - 0.5 : 0;
+          return [X(pos[p] + (pos[q] - pos[p]) * u + 0.7 * dx), Y(pos[p + 1] + (pos[q + 1] - pos[p + 1]) * u + 0.7 * dy)];
+        };
+        g.drawImage(fond, 0, 0, L, H);
+        if (a < d.dephasage) { disque(g, ...point(0), 5, ENCRE); return; }
+        for (let w = 1; w < d.W; w++) disque(g, ...point(w), 3.4, BLEU);
+        if (a === d.nb - 1) disque(g, ...point(d.gagnante), 6.5, ORANGE);
+      } };
+    },
+
+    dechiffrement(d) {
+      const ALPHA = " abcdefghijklmnopqrstuvwxyz", COLS = 28, cw = 14, ch = 29, PAR_S = 9;
+      const x0 = (L - COLS * cw) / 2, y0 = (H - 4 * ch) / 2, cles = [d.initiale];
+      for (const [i, j] of d.pas) {
+        const c = cles[cles.length - 1].slice();
+        [c[i], c[j]] = [c[j], c[i]];
+        cles.push(c);
+      }
+      const fin = d.pas.length / PAR_S;
+      return { duree: fin + 3, fixe: 70 / PAR_S, dessine(g, t) {
+        const cle = cles[Math.min(Math.floor(t * PAR_S), d.pas.length)];
+        g.fillStyle = "#ffffff"; g.fillRect(0, 0, L, H);
+        g.font = '19px "DejaVu Sans Mono", Menlo, Consolas, "Liberation Mono", monospace';
+        g.textAlign = "center"; g.textBaseline = "middle";
+        d.msg.forEach((a, k) => {
+          const x = x0 + (k % COLS) * cw, y = y0 + Math.floor(k / COLS) * ch, juste = cle[a] === d.vraie[a];
+          if (!juste) { g.fillStyle = "#fde6d8"; g.fillRect(x, y + 2, cw + 0.3, ch - 4); }
+          g.fillStyle = juste ? ENCRE : "#a8420c";
+          g.fillText(ALPHA[cle[a]], x + cw / 2, y + ch / 2 + 1);
+        });
+      } };
+    },
+
+    ising(d) {
+      const bits = octets(d.images), PAR_S = 7, c = document.createElement("canvas");
+      c.width = d.L; c.height = d.H;
+      const k = c.getContext("2d"), im = k.createImageData(d.L, d.H), n = d.L * d.H, h = (L * d.H) / d.L;
+      const fin = (d.nb - 1) / PAR_S;
+      return { duree: fin + 1.5, fixe: 36 / PAR_S, dessine(g, t) {
+        const f = Math.min(Math.floor(t * PAR_S), d.nb - 1);
+        for (let q = 0; q < n; q++) {
+          const v = (bits[(f * n) / 8 + (q >> 3)] >> (7 - (q & 7))) & 1 ? [51, 71, 91] : [228, 226, 218];
+          im.data.set([v[0], v[1], v[2], 255], 4 * q);
+        }
+        k.putImageData(im, 0, 0);
+        g.imageSmoothingEnabled = false;
+        g.drawImage(c, 0, (H - h) / 2, L, h);
+      } };
+    },
+
+    // Couplage par le passé : marches couplées (mêmes aléas) sur {0, ..., K}, issues de tous les états au
+    // temps -T ; tant qu'elles n'ont pas fusionné au temps 0, on repart de deux fois plus loin.
+    couplage() {
+      const K = 10;
+      let g0 = 11;
+      const alea = () => (g0 = (g0 * 48271) % 2147483647) / 2147483647;
+      const U = [];                             // U[k] : aléa du pas de -k-1 à -k, gardé d'un essai à l'autre
+      const essais = [];
+      for (let T = 16; T <= 1024; T *= 2) {
+        while (U.length < T) U.push(alea());
+        const ch = [];
+        for (let x = 0; x <= K; x += 2) {
+          const c = [x];
+          for (let k = T - 1; k >= 0; k--) c.push(Math.max(0, Math.min(K, c[c.length - 1] + (U[k] < 0.5 ? 1 : -1))));
+          ch.push(c);
+        }
+        let fusion = 0;
+        while (fusion <= T && ch.some((c) => c[fusion] !== ch[0][fusion])) fusion++;
+        essais.push({ T: T, ch: ch, fusion: fusion });
+        if (fusion <= T) break;
+      }
+      const Tmax = essais[essais.length - 1].T, x = (t) => L - 22 - (-t / Tmax) * (L - 40), y = (e) => H - 16 - (e / K) * (H - 32);
+      const TRACE = 2.2, PAUSE = 0.7, un = TRACE + PAUSE;
+      const trace = (g, e, n) => {
+        g.lineWidth = 1.8; g.lineJoin = "round";
+        for (const c of e.ch) {
+          g.strokeStyle = BLEU; g.beginPath();
+          for (let k = 0; k <= Math.min(n, e.fusion); k++) g[k ? "lineTo" : "moveTo"](x(k - e.T), y(c[k]));
+          g.stroke();
+          if (!n) disque(g, x(-e.T), y(c[0]), 3.4, BLEU);
+        }
+        if (n > e.fusion) {
+          g.strokeStyle = ORANGE; g.lineWidth = 2.6; g.beginPath();
+          for (let k = e.fusion; k <= n; k++) g[k > e.fusion ? "lineTo" : "moveTo"](x(k - e.T), y(e.ch[0][k]));
+          g.stroke();
+        }
+        for (const c of e.ch) disque(g, x(Math.min(n, e.T) - e.T), y(c[Math.min(n, e.T)]), 4, n >= e.fusion ? ORANGE : BLEU);
+      };
+      return { duree: essais.length * un + 1.8, fixe: essais.length * un, dessine(g, t) {
+        g.fillStyle = "#ffffff"; g.fillRect(0, 0, L, H);
+        g.strokeStyle = "#8a8a8a"; g.lineWidth = 1; g.setLineDash([3, 3]);
+        g.beginPath(); g.moveTo(x(0), 6); g.lineTo(x(0), H - 6); g.stroke(); g.setLineDash([]);
+        const i = Math.min(Math.floor(t / un), essais.length - 1), e = essais[i];
+        trace(g, e, Math.floor(Math.min((t - i * un) / TRACE, 1) * e.T));
+      } };
+    },
+  };
+
+  const calme = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const fige = /[#&]t=([0-9.]+)/.exec(window.location.hash);
+  document.querySelectorAll("canvas[data-vignette]").forEach((c) => {
+    const nom = c.dataset.vignette, dpr = Math.min(Math.max(window.devicePixelRatio || 1, 1.5), 3);
+    c.width = L * dpr; c.height = H * dpr;
+    const g = c.getContext("2d"), v = vignettes[nom](donnees[nom]);
+    g.scale(dpr, dpr);
+    if (fige) { v.dessine(g, Math.min(+fige[1], v.duree)); return; }
+    if (calme || !("IntersectionObserver" in window)) { v.dessine(g, v.fixe); return; }
+    let t = 0, dernier = null, visible = false;
+    function boucle(ts) {
+      if (!visible) { dernier = null; return; }
+      if (dernier !== null) t = (t + Math.min((ts - dernier) / 1000, 0.1)) % v.duree;
+      dernier = ts;
+      v.dessine(g, t);
+      requestAnimationFrame(boucle);
+    }
+    v.dessine(g, 0);
+    new IntersectionObserver((es) => {
+      const avant = visible;
+      visible = es[es.length - 1].isIntersecting;
+      if (visible && !avant && dernier === null) requestAnimationFrame(boucle);
+    }).observe(c);
+  });
+})();
