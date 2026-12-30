@@ -161,10 +161,12 @@
       return { duree: fin + 2, fixe: 0.6 * fin, dessine(g, t) {
         const f = Math.min(Math.floor(t * PAR_S), NI), it = d.iterations[f], morts = it ? it.r.map((r) => r[0]) : [];
         g.fillStyle = "#ffffff"; g.fillRect(0, 0, L, H);
-        g.fillStyle = "#fde6d8"; g.fillRect(0, Y(0), L, H - Y(0));
         g.lineJoin = "round"; g.strokeStyle = BLEU; g.lineWidth = 1.1; g.globalAlpha = 0.55;
         etats[f].forEach((r, i) => { if (!morts.includes(i)) trace(g, r); });
         g.globalAlpha = 1;
+        g.strokeStyle = ENCRE; g.lineWidth = 1.2; g.beginPath(); g.moveTo(0, Y(0)); g.lineTo(L, Y(0)); g.stroke();
+        g.fillStyle = ENCRE; g.font = "12px sans-serif"; g.textAlign = "left"; g.textBaseline = "alphabetic";
+        g.fillText("ruine", 16, Y(0) - 5);
         if (!it) return;
         g.strokeStyle = "#8a8a8a"; g.lineWidth = 1; g.setLineDash([4, 3]);
         g.beginPath(); g.moveTo(0, Y(it.z)); g.lineTo(L, Y(it.z)); g.stroke(); g.setLineDash([]);
