@@ -264,7 +264,7 @@
       } };
     },
 
-    // Grande dimension : marche aléatoire et pCN sur un problème inverse.
+    // Grande dimension : marche aléatoire et pCN retrouvent la température initiale d'une barre.
     dimension(d) {
       const P = d.P, PAR_S = 6, fin = (d.NT - 1) / PAR_S;
       const lit = (s) => Array.from(octets(s), (o) => d.lo + (o / 255) * (d.hi - d.lo));
@@ -275,7 +275,7 @@
         g.fillStyle = "#ffffff"; g.fillRect(0, 0, L, H);
         g.lineJoin = "round"; g.font = "12px sans-serif"; g.textAlign = "center"; g.textBaseline = "alphabetic";
         algos.forEach(([nom, courant, moyenne, couleur], k) => {
-          const x0 = 10 + k * 205, l = 195, X = (j) => x0 + ((j + 0.5) / P) * l, Y = (v) => 18 + ((1.05 - v) / 2.05) * (H - 24);
+          const x0 = 10 + k * 205, l = 195, X = (j) => x0 + ((j + 0.5) / P) * l, Y = (v) => 18 + ((1.05 - v) / 2.05) * (H - 40);
           g.fillStyle = "#e1e6eb"; g.beginPath(); g.moveTo(x0, Y(0));
           for (let j = 0; j < P; j++) g.lineTo(X(j), Y(haut[j]));
           g.lineTo(x0 + l, Y(0));
@@ -287,6 +287,13 @@
             g.lineTo(x0 + l, Y(0)); g.stroke(); g.globalAlpha = 1;
           };
           courbe(courant, 1, 0.55); courbe(moyenne, 2.4, 1);
+          // la barre, colorée par la température moyenne estimée
+          for (let j = 0; j < P; j++) {
+            const v = moyenne[f * P + j], a = Math.min(1, Math.abs(v) / 0.8), c = v > 0 ? [192, 40, 30] : [30, 90, 190];
+            g.fillStyle = `rgb(${c.map((z) => Math.round(255 + a * (z - 255))).join(",")})`;
+            g.fillRect(x0 + (j / P) * l, H - 16, l / P + 0.6, 12);
+          }
+          g.strokeStyle = "#8a929b"; g.lineWidth = 1; g.strokeRect(x0 + 0.5, H - 15.5, l - 1, 11);
           g.fillStyle = ENCRE; g.fillText(nom, x0 + l / 2, 13);
         });
       } };

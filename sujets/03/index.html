@@ -999,19 +999,36 @@
 
   // 9. MCMC en grande dimension -----------------------------------------------------------------
   function dimension(racine, d) {
-    const P = d.points, NT = d.n / d.pas + 1, L = 720, H = 400;
-    const ctx = toile(racine, L, H, "Animation : marche aléatoire et pCN explorent la loi a posteriori d'une fonction inconnue.");
+    const P = d.points, NT = d.n / d.pas + 1, L = 720, H = 486;
+    const ctx = toile(racine, L, H, "Animation : marche aléatoire et pCN reconstruisent la température initiale d'une barre.");
     legende(racine, [[`<rect x="2" y="2" width="22" height="10" fill="#d9dde2"/>`, "loi a posteriori exacte (95 %)"], [SYMB.trait(COUL.encre2, true), "sa moyenne"],
                      [SYMB.trait(COUL.pf), "marche aléatoire"], [SYMB.trait(COUL.enkf), "pCN"]]);
     const lit = (s) => Array.from(octets(s), (o) => d.lo + (o / 255) * (d.hi - d.lo));
-    const m = lit(d.m), bas = lit(d.bas), haut = lit(d.haut);
+    const m = lit(d.m), bas = lit(d.bas), haut = lit(d.haut), vrai = lit(d.vrai), finale = lit(d.finale);
+    // Couleur d'une température : bleu (froid), blanc (zéro), rouge (chaud).
+    const teinte = (v) => {
+      const a = Math.min(1, Math.abs(v) / 0.8), c = v > 0 ? [192, 40, 30] : [30, 90, 190];
+      return `rgb(${c.map((z) => Math.round(255 + a * (z - 255))).join(",")})`;
+    };
+    function barre(x, y, l, h, v, dec) {
+      for (let j = 0; j < P; j++) { ctx.fillStyle = teinte(v[dec + j]); ctx.fillRect(x + (j / P) * l, y, l / P + 0.6, h); }
+      ctx.strokeStyle = COUL.encre2; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, l - 1, h - 1);
+    }
     const algos = [["marche", "Marche aléatoire", COUL.pf], ["pcn", "pCN", COUL.enkf]]
       .map(([c, nom, couleur]) => ({ nom, couleur, courant: lit(d[c].courant), moyenne: lit(d[c].moyenne), erreur: d[c].erreur }));
     lecteur(racine, NT, 8, function (s) {
       const f = Math.min(Math.floor(s), NT - 1);
       ctx.clearRect(0, 0, L, H);
+      texte(ctx, "Température initiale (inconnue)", 8, 14, { taille: 13 });
+      barre(8, 22, 342, 20, vrai, 0);
+      texte(ctx, "Au moment des mesures", 370, 14, { taille: 13 });
+      barre(370, 22, 342, 20, finale, 0);
+      d.mesures.forEach((v, k) => {
+        ctx.fillStyle = teinte(v); ctx.strokeStyle = COUL.encre; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(370 + 34.2 * (k + 1), 32, 6.5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+      });
       algos.forEach((a, k) => {
-        const g = { x: 8 + k * 362, y: 26, L: 342, H: 214 };
+        const g = { x: 8 + k * 362, y: 80, L: 342, H: 214 };
         cadre(ctx, g, a.nom, a.couleur);
         const X = (j) => g.x + ((j + 1) / (P + 1)) * g.L, Y = (v) => g.y + ((1.25 - v) / 2.5) * g.H;
         ctx.save(); ctx.beginPath(); ctx.rect(g.x + 1, g.y + 1, g.L - 2, g.H - 2); ctx.clip();
@@ -1030,9 +1047,10 @@
         courbe(a.moyenne, f * P, a.couleur, 2.6, 1);
         courbe(m, 0, COUL.encre2, 1.5, 1, [5, 4]);
         ctx.restore();
+        barre(g.x, g.y + g.H + 6, g.L, 14, a.moyenne, f * P);
       });
-      texte(ctx, "trait fin : fonction courante ; trait épais : moyenne depuis le départ", L / 2, 258, { taille: 12, couleur: COUL.encre2, alignement: "center" });
-      bande(ctx, { x: 48, y: 296, L: 664, H: 80 }, {
+      texte(ctx, "trait fin : état courant ; trait épais et barre : moyenne depuis le départ", L / 2, 332, { taille: 12, couleur: COUL.encre2, alignement: "center" });
+      bande(ctx, { x: 48, y: 372, L: 664, H: 80 }, {
         n: NT, log: true, ymin: 0.03, ymax: 3, curseur: f, graduations: [[0.03, "0,03"], [0.1, "0,1"], [1, "1"]],
         series: algos.map((a) => ({ v: a.erreur, couleur: a.couleur })),
         titre: "Erreur sur la moyenne a posteriori, en écarts types", abscisse: "itérations",
