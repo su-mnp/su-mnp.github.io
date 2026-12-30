@@ -404,7 +404,7 @@ math:not([display="block"]) { white-space: nowrap; }
 /* Liste des sujets : une carte par sujet */
 .sujets { list-style: none; padding: 0; margin: 1.5rem 0; display: grid; gap: 1rem;
   grid-template-columns: repeat(auto-fill, minmax(21rem, 1fr)); }
-.sujets a { position: relative; display: block; height: 100%; padding: 1rem 1.2rem 1rem 4rem; background: var(--card);
+.sujets a, .sujet-libre { position: relative; display: block; height: 100%; padding: 1rem 1.2rem 1rem 4rem; background: var(--card);
   border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); color: var(--fg);
   transition: transform .15s ease, border-color .15s ease; }
 .sujets a:hover { border-color: var(--accent); text-decoration: none; transform: translateY(-2px); }
@@ -416,7 +416,12 @@ math:not([display="block"]) { white-space: nowrap; }
 /* Vignette animée, en bandeau en haut de la carte */
 .sujet-vignette { display: block; width: calc(100% + 5.2rem); height: 9rem; margin: -1rem -1.2rem 1rem -4rem;
   object-fit: cover; background: #ffffff; border-bottom: 1px solid var(--line); border-radius: 13px 13px 0 0; }
-.avec-vignette .sujet-num { top: 10rem; }
+.avec-vignette .sujet-num, .sujet-libre .sujet-num { top: 10rem; }
+/* Sujet libre : carte orange, sans lien */
+.sujets .sujet-libre { background: var(--orange-soft); border-color: var(--orange-strong); }
+.sujet-libre .sujet-num { background: var(--orange); color: var(--orange-soft); }
+.sujet-libre .sujet-titre { color: var(--orange); }
+.sujet-libre .sujet-vignette { border-bottom-color: var(--orange-strong); }
 @media (max-width: 640px) { .sujets { grid-template-columns: 1fr; } }
 
 /* Page simple en Markdown (templates/page.html) : étapes numérotées, commandes et touches */
