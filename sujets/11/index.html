@@ -16047,7 +16047,7 @@
 
       bande(ctx, { x: 60, y: ky + 92, L: 640, H: 112 }, {
         n: d.fin + 1, ymin: ymin, ymax: -1000, curseur: t, graduations: grad,
-        reperes: [[1000, milliers(1000)], [2000, milliers(2000)], [3000, milliers(3000)]].filter((r) => r[0] < d.fin),
+        reperes: [1, 2, 3, 4, 5].map((k) => k * (d.fin > 2000 ? 1000 : 500)).filter((v) => v < d.fin).map((v) => [v, milliers(v)]),
         series: [{ v: cible, couleur: COUL.encre2, tirets: true }, { v: logv, couleur: COUL.enkf }],
         titre: "Log-vraisemblance du texte déchiffré (en tirets : celle du vrai message)", abscisse: "propositions",
       });
