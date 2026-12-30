@@ -87,6 +87,34 @@
       } };
     },
 
+    // Lorenz 96 : les variables le long du cercle de latitude, déroulé ; ensemble, observations, état vrai.
+    l96(d) {
+      const D = d.d, vrai = octets(d.verite), obs = octets(d.obs), E = octets(d.membres), PAR_S = 5;
+      const Y = (o) => H - 12 - ((d.lo + (o / 255) * (d.hi - d.lo) + 9) / 23) * (H - 24), X = (i) => ((i + 0.5) / D) * L;
+      const fin = (d.nb - 1) / PAR_S;
+      const courbe = (g, val) => {               // périodique : la courbe sort d'un bord et rentre par l'autre
+        g.beginPath();
+        g.moveTo((X(-2) + X(-1)) / 2, (val(D - 2) + val(D - 1)) / 2);
+        for (let i = -1; i <= D; i++) {
+          const y = val((i + D) % D), z = val((i + 1 + D) % D);
+          g.quadraticCurveTo(X(i), y, (X(i) + X(i + 1)) / 2, (y + z) / 2);
+        }
+        g.stroke();
+      };
+      return { duree: fin + 1, fixe: 2 / PAR_S, dessine(g, t) {
+        const s = Math.min(t * PAR_S, d.nb - 1), a = Math.floor(s), b = Math.min(a + 1, d.nb - 1), u = s - a;
+        const entre = (T, n, k) => (i) => Y(T[(a * n + k) * D + i] * (1 - u) + T[(b * n + k) * D + i] * u);
+        g.fillStyle = "#ffffff"; g.fillRect(0, 0, L, H);
+        g.lineJoin = "round"; g.strokeStyle = BLEU; g.lineWidth = 1.1; g.globalAlpha = 0.6;
+        for (let m = 0; m < d.G; m++) courbe(g, entre(E, d.G, m));
+        g.globalAlpha = 1; g.fillStyle = ORANGE;
+        const o = u < 0.5 ? a : b;
+        for (let i = 0; i < D; i++) { g.beginPath(); g.arc(X(i), Y(obs[o * D + i]), 2, 0, 2 * Math.PI); g.fill(); }
+        g.strokeStyle = ENCRE; g.lineWidth = 2;
+        courbe(g, entre(vrai, 1, 0));
+      } };
+    },
+
     // Couplage par le passé : marches couplées (mêmes aléas) sur {0, ..., K}, issues de tous les états au
     // temps -T ; tant qu'elles n'ont pas fusionné au temps 0, on repart de deux fois plus loin.
     couplage() {
