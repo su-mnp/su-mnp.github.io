@@ -198,6 +198,47 @@
       } };
     },
 
+    // Redécoupage électoral : cartes tirées par MCMC, loi du nombre de sièges et carte contestée.
+    redecoupage(d) {
+      const PAR_S = 4, NB = d.cartes.length, C = 7, COTE = d.L * C, Y0 = 19, ville = new Set(d.ville);
+      const total = new Array(d.K + 1).fill(0);
+      d.sieges.forEach((s) => total[s]++);
+      const haut = Math.max(...total), titre = (g, s, x) => { g.fillStyle = ENCRE; g.fillText(s, x, 13); };
+      const carte = (g, c, gagne, x0) => {
+        for (let q = 0; q < c.length; q++) {
+          const x = x0 + (q % d.L) * C, y = Y0 + Math.floor(q / d.L) * C, o = gagne[+c[q]];
+          g.fillStyle = o ? (ville.has(q) ? "#f2a27c" : "#fbd9c6") : ville.has(q) ? "#9cc3ee" : "#d3e5fa";
+          g.fillRect(x, y, C, C);
+        }
+        g.strokeStyle = ENCRE; g.lineWidth = 1.3; g.beginPath();
+        for (let q = 0; q < c.length; q++) {
+          const j = q % d.L, x = x0 + j * C, y = Y0 + Math.floor(q / d.L) * C;
+          if (j + 1 < d.L && c[q] !== c[q + 1]) { g.moveTo(x + C, y); g.lineTo(x + C, y + C); }
+          if (q + d.L < c.length && c[q] !== c[q + d.L]) { g.moveTo(x, y + C); g.lineTo(x + C, y + C); }
+        }
+        g.stroke(); g.strokeRect(x0, Y0, COTE, COTE);
+      };
+      return { duree: NB / PAR_S + 2, fixe: NB / PAR_S, dessine(g, t) {
+        const n = Math.min(Math.floor(t * PAR_S), NB - 1), compte = new Array(d.K + 1).fill(0);
+        for (let i = 0; i <= n; i++) compte[d.sieges[i]]++;
+        g.fillStyle = "#ffffff"; g.fillRect(0, 0, L, H);
+        g.font = "11px sans-serif"; g.textAlign = "center"; g.textBaseline = "alphabetic";
+        carte(g, d.cartes[n], d.gagne[n], 12); titre(g, "cartes neutres", 12 + COTE / 2);
+        carte(g, d.main, d.gagne_main, L - 12 - COTE); titre(g, "carte contestée", L - 12 - COTE / 2);
+        const x0 = 151, dx = 13, base = 128;
+        titre(g, "sièges orange", L / 2);
+        for (let s = 0; s <= 8; s++) {
+          const x = x0 + s * dx, h = (compte[s] / haut) * 96;
+          g.fillStyle = "#7c93a8"; g.fillRect(x + 1.5, base - h, dx - 3, h);
+          g.fillStyle = s === d.sieges_main ? "#d9531e" : ENCRE; g.fillText(String(s), x + dx / 2, base + 13);
+        }
+        g.strokeStyle = ENCRE; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, base); g.lineTo(x0 + 9 * dx, base); g.stroke();
+        const xm = x0 + (d.sieges_main + 0.5) * dx;   // la carte contestée
+        g.strokeStyle = ORANGE; g.lineWidth = 2; g.beginPath(); g.moveTo(xm, base - 30); g.lineTo(xm, base - 8); g.stroke();
+        g.fillStyle = ORANGE; g.beginPath(); g.moveTo(xm - 5, base - 10); g.lineTo(xm + 5, base - 10); g.lineTo(xm, base - 1); g.fill();
+      } };
+    },
+
     // Couplage par le passé : marches couplées (mêmes aléas) sur {0, ..., K}, issues de tous les états au
     // temps -T ; tant qu'elles n'ont pas fusionné au temps 0, on repart de deux fois plus loin.
     couplage() {
