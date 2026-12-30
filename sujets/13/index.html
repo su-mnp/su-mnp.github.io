@@ -842,6 +842,9 @@
     }
     rendu();
     lance(!calme && depart === undefined);
+    // Pour les zones cliquables d'une scène : aller à une position, calculée à partir de la position
+    // courante, sans changer l'état lecture ou pause.
+    return { aller: function (cible) { s = Math.max(0, Math.min(duree - 1, cible(s))); attente = 0; rendu(); } };
   }
 
   // Bande de courbes sous une animation. series : [{v, couleur, tirets}], abscisses 0..n-1.
@@ -1305,7 +1308,29 @@
       }
     }
 
-    lecteur(racine, T, 60, function (s) {
+    // Les trois étapes sont cliquables : un bouton transparent posé sur chacune amène au début de sa
+    // prochaine occurrence (ou de la première, après la dernière).
+    const cadre = el("div", { class: "cadre" });
+    ctx.canvas.parentNode.insertBefore(cadre, ctx.canvas);
+    cadre.appendChild(ctx.canvas);
+    etapes.forEach(function (etape, e) {
+      const nom = etape[0].replace(/^\d+\.\s*/, "").toLowerCase(), y0 = 22 + e * 128;
+      const b = el("button", { type: "button", class: "zone", title: "Aller à la prochaine étape de ce type",
+                               "aria-label": "Aller à la prochaine étape : " + nom }, cadre);
+      b.style.left = (394 / L) * 100 + "%";
+      b.style.top = ((y0 - 16) / H) * 100 + "%";
+      b.style.width = (320 / L) * 100 + "%";
+      b.style.height = (112 / H) * 100 + "%";
+      b.addEventListener("click", function () {
+        acces.aller(function (s) {
+          const f = Math.floor(s);
+          const but = suites.find((q) => q.p === e && q.f0 > f) || suites.find((q) => q.p === e);
+          return but ? but.f0 : s;
+        });
+      });
+    });
+
+    const acces = lecteur(racine, T, 60, function (s) {
       const f = Math.min(Math.floor(s), T - 1), u = Math.min(s - f, 1), ph = d.phase[f];
       ctx.clearRect(0, 0, L, H);
       ctx.drawImage(fonds[d.etat[f]], carte.x, carte.y, carte.L, carte.H);

@@ -446,6 +446,11 @@ figure.anim { --encre: #1a1a1a; --encre2: #5a5a5a; --papier: #ffffff; --marge: #
   background: var(--papier); border: 1px solid var(--encre2); border-radius: 6px; cursor: pointer; }
 .anim button:hover { background: var(--marge); }
 .anim button:focus-visible { outline: 2px solid #1d4e89; outline-offset: 2px; }
+.anim .cadre { position: relative; }
+.anim button.zone { position: absolute; min-width: 0; margin: 0; padding: 0; background: transparent; border: 0;
+  border-radius: 8px; cursor: pointer; }
+.anim button.zone:hover { background: rgba(37, 125, 224, .09); }
+.anim button.zone:focus-visible { outline: 2px solid #257de0; outline-offset: 0; }
 .anim input[type="range"] { flex: 1; min-width: 0; accent-color: var(--encre2); }
 .anim .etat { display: block; margin-top: .35rem; min-height: 1.5em; font-size: .9rem; color: var(--encre2);
   text-align: center; font-variant-numeric: tabular-nums; }
