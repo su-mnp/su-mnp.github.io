@@ -175,6 +175,29 @@
       } };
     },
 
+    // Tempering parallèle : aimantation du modèle de Curie-Weiss, à coût égal (Metropolis en haut).
+    tempering(d) {
+      const n = d.points, PAR_S = 30, fin = (n - 1) / PAR_S, h = H / 2;
+      const X = (i) => 10 + (i / (n - 1)) * (L - 24);
+      const bandes = [["Metropolis", octets(d.metropolis), ORANGE], ["tempering parallèle", octets(d.tempering), BLEU]];
+      return { duree: fin + 2, fixe: fin, dessine(g, t) {
+        const s = Math.min(t * PAR_S, n - 1), f = Math.floor(s);
+        g.fillStyle = "#ffffff"; g.fillRect(0, 0, L, H);
+        bandes.forEach(([nom, k, couleur], b) => {
+          const Y = (m) => b * h + 45 - m * 24;          // m = -1 en bas, +1 en haut
+          g.fillStyle = "#e9eff5";                        // les deux modes, autour de +m* et -m*
+          for (const m of [d.m, -d.m]) g.fillRect(0, Y(m) - 4, L, 8);
+          g.strokeStyle = couleur; g.lineWidth = 1.5; g.lineJoin = "round"; g.beginPath();
+          for (let i = 0; i <= f; i++) g[i ? "lineTo" : "moveTo"](X(i), Y((2 * k[i]) / d.N - 1));
+          g.stroke();
+          disque(g, X(f), Y((2 * k[f]) / d.N - 1), 4, couleur);
+          g.fillStyle = ENCRE; g.font = "12px sans-serif"; g.textAlign = "left"; g.textBaseline = "alphabetic";
+          g.fillText(nom, 16, b * h + 13);
+        });
+        g.strokeStyle = "#d5dbe1"; g.lineWidth = 1; g.beginPath(); g.moveTo(0, h); g.lineTo(L, h); g.stroke();
+      } };
+    },
+
     // Couplage par le passé : marches couplées (mêmes aléas) sur {0, ..., K}, issues de tous les états au
     // temps -T ; tant qu'elles n'ont pas fusionné au temps 0, on repart de deux fois plus loin.
     couplage() {
