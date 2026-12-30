@@ -478,6 +478,10 @@ dialog.verrou::backdrop { background: rgba(15,23,42,.45); }
 .documents + .info-note { margin: .5rem 0 1.5rem; font-size: .88rem; color: var(--muted); }
 
 /* Calendrier : directement dans la page, sans carte ni ligne de titre */
-.tlh { margin: 1.2rem 0 2.4rem; padding: 0; background: none; border: 0; border-radius: 0; }
+.tlh { margin: 1.2rem 0 1.8rem; padding: 0; background: none; border: 0; border-radius: 0; }
 .tlh-track { margin-top: 1.6rem; }
-.tlh .tlh-infos { margin-top: 1.7rem; }
+/* La liste du programme, sous la frise : le point de la date survolée (ou de la prochaine séance) est éclairé */
+.instructions ul.programme { list-style: none; padding-left: 0; }
+.programme > li { margin: .15rem 0; padding: .35rem .9rem; border-left: 3px solid var(--line); border-radius: 0 10px 10px 0;
+  transition: background .15s ease; }
+.programme > li.is-shown { background: var(--accent-soft); border-left-color: var(--accent); }
