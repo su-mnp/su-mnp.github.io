@@ -476,17 +476,19 @@ figure.anim { --encre: #1a1a1a; --encre2: #5a5a5a; --papier: #ffffff; --marge: #
 .anim .pr-unite { margin-top: -.3rem; font-size: .8rem; color: var(--encre2); text-align: right; }
 @media (max-width: 640px) { .anim .pr-haut { grid-template-columns: minmax(0, 1fr); } }
 /* Scène du modèle d'Ising */
-.anim .is-haut { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem; }
-.anim .is-haut strong { display: block; margin-bottom: .4rem; }
-.anim .is-haut p, .anim .is-unite { margin: .35rem 0 0; font-size: .86rem; color: var(--encre2); text-align: center;
-  font-variant-numeric: tabular-nums; }
-.anim .is-titre { margin: 1.1rem 0 .4rem; font-size: .9rem; text-align: left; }
+.anim .is-haut { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1.4rem; align-items: center; }
+.anim .is-droite p { margin: 0; text-align: left; }
+.anim .is-droite .is-temp { font-size: 1.1rem; font-weight: bold; font-variant-numeric: tabular-nums; }
+.anim .is-droite .is-phase { min-height: 2.8em; margin-top: .2rem; font-size: .9rem; line-height: 1.4; color: var(--encre2); }
+.anim .is-droite .is-titre { margin: .7rem 0 .4rem; font-size: .86rem; }
 .anim .is-courbe { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .2rem .5rem; font-size: .8rem;
   color: var(--encre2); }
 .anim .is-ord { display: flex; flex-direction: column; justify-content: space-between; text-align: right; line-height: 1; }
-.anim .is-abs { grid-column: 2; display: flex; justify-content: space-between; }
-.anim .is-unite { margin-top: 0; font-size: .8rem; text-align: right; }
-@media (max-width: 640px) { .anim .is-haut { gap: .7rem; } }
+.anim .is-abs { grid-column: 2; position: relative; height: 1.4rem; }
+.anim .is-abs span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.anim .is-abs sub { font-size: .75em; line-height: 0; }
+.anim .is-droite .is-unite { font-size: .8rem; color: var(--encre2); text-align: right; }
+@media (max-width: 640px) { .anim .is-haut { grid-template-columns: minmax(0, 1fr); } }
 .anim input[type="range"] { flex: 1; min-width: 0; accent-color: var(--encre2); }
 .anim .etat { display: block; margin-top: .35rem; min-height: 1.5em; font-size: .9rem; color: var(--encre2);
   text-align: center; font-variant-numeric: tabular-nums; }

@@ -1453,103 +1453,86 @@
     }, depart("de"));
   }
 
-  // 6. Ising : Metropolis et Wolff à coût égal ---------------------------------------------------
-  // Le temps est le coût, en balayages (L x L visites de spin) ; un site ajouté à l'amas compte pour une visite.
+  // 6. Ising : la transition de phase ------------------------------------------------------------
+  // Une trame par température ; la chaîne est chauffée de T0 à T1.
   function ising(racine, d) {
-    const L = d.L, N = L * L, T = d.T, cote = 384, HAUT = "#33475b", BAS = "#e4e2da", AMAS = COUL.pf;
-    const rvb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-    const tons = [rvb(BAS), rvb(HAUT), rvb(AMAS)];
-    const bits = octets(d.metropolis), brut = octets(d.sites), taille = N / 8;
-    const site = (q) => brut[2 * q] | (brut[2 * q + 1] << 8);
-    const lit = (f) => Uint8Array.from({ length: N }, (_, k) => (bits[f * taille + (k >> 3)] >> (7 - (k & 7))) & 1);
-
-    // Wolff : début de chaque amas et configuration avant qu'il soit retourné.
-    const debut = [0], confs = [lit(0)];
-    for (const n of d.tailles) {
-      const c = confs[confs.length - 1].slice(), q0 = debut[debut.length - 1];
-      for (let q = q0; q < q0 + n; q++) c[site(q)] ^= 1;
-      debut.push(q0 + n);
-      confs.push(c);
-    }
+    const L = d.L, N = L * L, cote = 512, HAUT = [51, 71, 91], BAS = [228, 226, 218];
+    const bits = octets(d.images), temp = (s) => d.T0 + (s / (d.nb - 1)) * (d.T1 - d.T0);
+    const onsager = (T) => (T >= d.Tc ? 0 : Math.pow(1 - Math.pow(Math.sinh(2 / T), -4), 1 / 8));
 
     const haut = el("div", { class: "is-haut" }, racine);
-    function panneau(titre, description) {
-      const p = el("div", {}, haut);
-      el("strong", {}, p, titre);
-      const ctx = toile(p, cote, cote, description);
-      return { ctx: ctx, note: el("p", {}, p) };
-    }
-    const metro = panneau("Metropolis", "Configuration de l'algorithme de Metropolis : les domaines bougent à peine.");
-    const wolff = panneau("Wolff", "Configuration de l'algorithme de Wolff : des amas entiers se retournent.");
+    const gauche = el("div", {}, haut), droite = el("div", { class: "is-droite" }, haut);
+    const ctx = toile(gauche, cote, cote, "Configuration du modèle d'Ising : ordonnée à basse température, désordonnée à haute température.");
+    const pave = (c) => `<rect x="6" y="1" width="14" height="12" fill="rgb(${c})" stroke="${COUL.gris}" stroke-width=".7"/>`;
+    legende(gauche, [[pave(HAUT), "spin +1"], [pave(BAS), "spin −1"]]);
+    const valeur = el("p", { class: "is-temp" }, droite), phase = el("p", { class: "is-phase" }, droite);
+
+    el("p", { class: "is-titre" }, droite, "Aimantation moyenne par spin, en valeur absolue");
+    const zone = el("div", { class: "is-courbe" }, droite), ord = el("div", { class: "is-ord" }, zone);
+    for (const v of ["1", "0,5", "0"]) el("span", {}, ord, v);
+    const lc = 384, hc = 230, g = toile(zone, lc, hc, "Aimantation en fonction de la température, et courbe exacte d'Onsager.");
+    const abs = el("div", { class: "is-abs" }, zone);
+    const part = (T) => (T - d.T0) / (d.T1 - d.T0);
+    for (const T of [1.6, 2, 2.6, 3]) el("span", { style: "left:" + 100 * part(T) + "%" }, abs, fr(T, 1));
+    const tc = el("span", { style: "left:" + 100 * part(d.Tc) + "%" }, abs);
+    el("i", {}, tc, "T"); el("sub", {}, tc, "c");
+    el("p", { class: "is-unite" }, droite, "température");
+    legende(droite, [[SYMB.trait(COUL.enkf), "chaîne simulée"], [SYMB.trait(COUL.encre2, true), "grille infinie (Onsager)"]]);
+
     const tampon = document.createElement("canvas");
     tampon.width = tampon.height = L;
     const tctx = tampon.getContext("2d"), image = tctx.createImageData(L, L);
-    function grille(ctx, c, q0, q1) {          // sites q0 à q1 - 1 : amas en construction
-      const pose = (k, t) => { for (let i = 0; i < 3; i++) image.data[4 * k + i] = t[i]; image.data[4 * k + 3] = 255; };
-      for (let k = 0; k < N; k++) pose(k, tons[c[k]]);
-      for (let q = q0; q < q1; q++) pose(site(q), tons[2]);
+    ctx.imageSmoothingEnabled = false;
+    function grille(f) {
+      for (let k = 0; k < N; k++) {
+        const c = (bits[f * (N / 8) + (k >> 3)] >> (7 - (k & 7))) & 1 ? HAUT : BAS;
+        image.data[4 * k] = c[0]; image.data[4 * k + 1] = c[1]; image.data[4 * k + 2] = c[2]; image.data[4 * k + 3] = 255;
+      }
       tctx.putImageData(image, 0, 0);
-      ctx.imageSmoothingEnabled = false;
       ctx.drawImage(tampon, 0, 0, cote, cote);
     }
-
-    const pave = (c) => `<rect x="6" y="1" width="14" height="12" fill="${c}" stroke="${COUL.gris}" stroke-width=".7"/>`;
-    legende(racine, [[pave(HAUT), "spin +1"], [pave(BAS), "spin −1"], [pave(AMAS), "amas en construction"]]);
-
-    // Aimantation des deux chaînes, en fonction du coût.
-    el("p", { class: "is-titre" }, racine, "Aimantation moyenne par spin");
-    const zone = el("div", { class: "is-courbe" }, racine);
-    const ord = el("div", { class: "is-ord" }, zone);
-    for (const v of ["1", "0", "−1"]) el("span", {}, ord, v);
-    const lc = 660, hc = 110;
-    const g = toile(zone, lc, hc, "Aimantation des deux chaînes en fonction du coût.");
-    const abs = el("div", { class: "is-abs" }, zone);
-    for (let k = 0; k <= 4; k++) el("span", {}, abs, String((k * T) / 4));
-    el("p", { class: "is-unite" }, racine, "coût, en balayages du réseau");
-    legende(racine, [[SYMB.trait(HAUT), "Metropolis"], [SYMB.trait(COUL.enkf), "Wolff"]]);
-    const fx = (c) => 1 + (c / T) * (lc - 2), fy = (m) => hc / 2 - (m / N) * (hc / 2 - 2);
-    function courbes(c) {
+    const fx = (T) => part(T) * lc, fy = (m) => hc - 6 - m * (hc - 12);
+    function courbe(f) {
       g.clearRect(0, 0, lc, hc);
+      g.lineWidth = 1;
       g.strokeStyle = COUL.filet;
-      g.lineWidth = 1;
-      for (const m of [-N, 0, N]) { g.beginPath(); g.moveTo(0, fy(m)); g.lineTo(lc, fy(m)); g.stroke(); }
-      g.save();
+      for (const m of [0, 0.5, 1]) { g.beginPath(); g.moveTo(0, fy(m)); g.lineTo(lc, fy(m)); g.stroke(); }
+      g.strokeStyle = COUL.gris;
+      g.beginPath(); g.moveTo(fx(d.Tc), 0); g.lineTo(fx(d.Tc), hc); g.stroke();
       g.lineWidth = 2;
-      for (const plein of [false, true]) {     // la suite de la trajectoire est estompée
-        g.save();
-        g.globalAlpha = plein ? 1 : 0.18;
-        if (plein) { g.beginPath(); g.rect(0, 0, fx(c), hc); g.clip(); }
-        g.strokeStyle = COUL.enkf;
-        g.beginPath();
-        d.m_wolff.forEach((m, k) => {
-          const x = fx(debut[k] / N);
-          if (k) { g.lineTo(x, fy(d.m_wolff[k - 1])); g.lineTo(x, fy(m)); } else g.moveTo(x, fy(m));
-        });
-        g.stroke();
-        g.strokeStyle = HAUT;
-        g.beginPath();
-        d.m_metropolis.forEach((m, f) => { if (f) g.lineTo(fx(f / d.sous), fy(m)); else g.moveTo(fx(0), fy(m)); });
-        g.stroke();
-        g.restore();
+      g.strokeStyle = COUL.encre2;
+      g.setLineDash([5, 4]);
+      g.beginPath();
+      for (let k = 0; k <= 600; k++) {
+        // pas resserrés près de Tc, où la courbe exacte tombe verticalement
+        const T = d.Tc - (d.Tc - d.T0) * Math.pow(1 - k / 600, 4);
+        if (k) g.lineTo(fx(T), fy(onsager(T))); else g.moveTo(fx(T), fy(onsager(T)));
       }
-      g.restore();
-      g.strokeStyle = COUL.encre;
-      g.lineWidth = 1;
-      g.beginPath(); g.moveTo(fx(c), 0); g.lineTo(fx(c), hc); g.stroke();
+      g.lineTo(lc, fy(0));
+      g.stroke();
+      g.setLineDash([]);
+      g.strokeStyle = g.fillStyle = COUL.enkf;
+      g.beginPath();
+      for (let k = 0; k <= f; k++) { const y = fy(Math.abs(d.m[k])); if (k) g.lineTo(fx(temp(k)), y); else g.moveTo(fx(temp(k)), y); }
+      g.stroke();
+      g.beginPath();
+      g.arc(Math.max(5, Math.min(lc - 5, fx(temp(f)))), fy(Math.abs(d.m[f])), 5, 0, 2 * Math.PI);
+      g.fill();
     }
 
-    let vu = -1, conf = null;
-    lecteur(racine, T * d.sous + 1, 5, function (s) {
-      const f = Math.min(Math.floor(s), T * d.sous), c = s / d.sous, visites = Math.min(Math.floor(c * N), T * N);
-      if (f !== vu) { conf = lit(f); vu = f; grille(metro.ctx, conf, 0, 0); }
-      let a = 0;
-      while (a + 1 < d.tailles.length && debut[a + 1] <= visites) a++;
-      grille(wolff.ctx, confs[a], debut[a], visites);
-      metro.note.textContent = milliers(visites) + " spins proposés un par un";
-      wolff.note.textContent = "amas nᵒ " + (a + 1) + " : " + milliers(visites - debut[a]) + " spins";
-      courbes(c);
-      return "Coût : " + fr(c, 1) + " balayages sur " + T + ". Aimantation : " + fr(d.m_metropolis[f] / N, 2).replace("-", "−") +
-        " (Metropolis), " + fr(d.m_wolff[a] / N, 2).replace("-", "−") + " (Wolff).";
+    let vu = -1;
+    lecteur(racine, d.nb, 9, function (s) {
+      const f = Math.min(Math.floor(s), d.nb - 1), T = temp(f), r = T / d.Tc;
+      if (f !== vu) {
+        vu = f;
+        grille(f);
+        courbe(f);
+        valeur.textContent = "Température : " + fr(T, 2);
+        phase.textContent = r < 0.96 ? "Phase ordonnée : presque tous les spins sont alignés."
+          : r <= 1.04 ? "Près de la température critique : des domaines de toutes les tailles."
+          : "Phase désordonnée : les deux signes s'équilibrent.";
+      }
+      return "Température " + fr(T, 2) + " (critique : " + fr(d.Tc, 3) + "), aimantation " + fr(Math.abs(d.m[f]), 2) + ".";
     }, depart("is"));
   }
 
