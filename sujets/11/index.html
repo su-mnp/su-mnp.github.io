@@ -15949,9 +15949,92 @@
     }, depart("pr"));
   }
 
+  // 5. Déchiffrement ---------------------------------------------------------------------------
+  // Une trame par échange accepté : la clé et le texte ne changent qu'à ces instants.
+  function dechiffrement(racine, d) {
+    const ALPHA = " abcdefghijklmnopqrstuvwxyz", K = ALPHA.length, P = d.pas.length;
+    const COLS = 50, LIGNES = Math.ceil(d.L / COLS);
+    const L = 720, tx = 10, cw = 14, ch = 24, ty = 6, ky = ty + LIGNES * ch + 22, H = ky + 236;
+    const FAUX = "#fde6d8", ENCRE_FAUX = "#a8420c", ECHANGE = "#cfe3fa";
+    const MONO = '"DejaVu Sans Mono", Menlo, Consolas, "Liberation Mono", monospace';
+    const ctx = toile(racine, L, H, "Animation : un message codé de " + d.L +
+      " caractères devient lisible à mesure que la chaîne de Metropolis échange des lettres de la clé.");
+    const carre = (c) => `<rect x="6" y="1" width="14" height="12" fill="${c}" stroke="${COUL.gris}" stroke-width=".7"/>`;
+    legende(racine, [[carre(COUL.papier), "symbole bien déchiffré"], [carre(FAUX), "symbole mal déchiffré"],
+                     [carre(ECHANGE), "échange qui vient d'être accepté"]]);
+
+    // Clé et proportion de caractères corrects après chaque échange ; l à chaque proposition.
+    const cles = [d.initiale];
+    for (const [, i, j] of d.pas) {
+      const c = cles[cles.length - 1].slice();
+      [c[i], c[j]] = [c[j], c[i]];
+      cles.push(c);
+    }
+    const justes = cles.map((c) => d.msg.filter((a) => c[a] === d.vraie[a]).length / d.L);
+    const present = new Set(d.msg);
+    const temps = [0].concat(d.pas.map((p) => p[0]));
+    const logv = [];
+    for (let t = 0, q = 0, l = d.l0; t <= d.fin; t++) {
+      while (q < P && d.pas[q][0] <= t) l = d.pas[q++][3];
+      logv.push(l);
+    }
+    const cible = logv.map(() => d.l_vraie);
+    const ymin = Math.floor(Math.min.apply(null, logv) / 500) * 500;
+    const moins = (v) => "\u2212" + milliers(-v);
+    const grad = [];
+    for (let v = -1000; v >= ymin; v -= 1000) grad.push([v, moins(v)]);
+
+    function lettre(c, x, y, taille, couleur) {
+      ctx.font = taille + "px " + MONO;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = couleur;
+      ctx.fillText(c, x, y);
+    }
+
+    lecteur(racine, P + 1, 6, function (s) {
+      const f = Math.min(Math.floor(s), P), cle = cles[f];
+      const suivant = temps[Math.min(f + 1, P)];
+      const t = f === P ? d.fin : Math.floor(mixe(temps[f], suivant, s - f));
+      const echange = f > 0 && f < P ? [d.pas[f - 1][1], d.pas[f - 1][2]] : [];
+      const fond = (a) => (echange.includes(a) ? ECHANGE : cle[a] === d.vraie[a] ? null : FAUX);
+      const encre = (a) => (cle[a] === d.vraie[a] ? COUL.encre : ENCRE_FAUX);
+      ctx.clearRect(0, 0, L, H);
+
+      for (let k = 0; k < d.L; k++) {
+        const a = d.msg[k], x = tx + (k % COLS) * cw, y = ty + Math.floor(k / COLS) * ch, c = fond(a);
+        if (c) { ctx.fillStyle = c; ctx.fillRect(x, y + 1, cw + 0.3, ch - 2); }
+        lettre(ALPHA[cle[a]], x + cw / 2, y + ch / 2 + 1, 19, encre(a));
+      }
+
+      const kx = 88, kw = 23;
+      texte(ctx, "Symbole codé", kx - 8, ky + 15, { taille: 12.5, couleur: COUL.encre2, alignement: "right" });
+      texte(ctx, "Clé", kx - 8, ky + 40, { taille: 12.5, couleur: COUL.encre2, alignement: "right" });
+      for (let a = 0; a < K; a++) {
+        const x = kx + a * kw, la = present.has(a), c = la ? fond(a) : null;
+        lettre(a ? ALPHA[a] : "\u2423", x + kw / 2, ky + 11, 15, la ? COUL.encre2 : "#bdbdb8");
+        if (c) { ctx.fillStyle = c; ctx.fillRect(x, ky + 24, kw, 24); }
+        ctx.strokeStyle = COUL.filet;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x + 0.5, ky + 24.5, kw, 23);
+        lettre(cle[a] ? ALPHA[cle[a]] : "\u2423", x + kw / 2, ky + 37, 16, la ? encre(a) : "#bdbdb8");
+      }
+
+      bande(ctx, { x: 60, y: ky + 92, L: 640, H: 112 }, {
+        n: d.fin + 1, ymin: ymin, ymax: -1000, curseur: t, graduations: grad,
+        reperes: [[1000, milliers(1000)], [2000, milliers(2000)], [3000, milliers(3000)]].filter((r) => r[0] < d.fin),
+        series: [{ v: cible, couleur: COUL.encre2, tirets: true }, { v: logv, couleur: COUL.enkf }],
+        titre: "Log-vraisemblance du texte déchiffré (en tirets : celle du vrai message)", abscisse: "propositions",
+      });
+      return "Proposition " + milliers(t) + " sur " + milliers(d.fin) + ", " + f + (f > 1 ? " échanges acceptés" : " échange accepté") +
+        ", " + pct(justes[f]) + " de caractères corrects.";
+    }, depart("de"));
+  }
+
   function installe() {
     const scenes = [["anim-l63", "donnees-l63", lorenz63], ["anim-l96", "donnees-l96", lorenz96],
-                    ["anim-sous-marin", "donnees-sous-marin", sousMarin], ["anim-parrep", "donnees-parrep", parrep]];
+                    ["anim-sous-marin", "donnees-sous-marin", sousMarin], ["anim-parrep", "donnees-parrep", parrep],
+                    ["anim-dechiffrement", "donnees-dechiffrement", dechiffrement]];
     for (const [id, idDonnees, construit] of scenes) {
       const fig = document.getElementById(id), d = lire(idDonnees);
       if (!fig || !d) continue;
