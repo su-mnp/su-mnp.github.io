@@ -115,6 +115,36 @@
       } };
     },
 
+    // Filtrage particulaire : particules, sous-marin, bouées et cercles des distances mesurées.
+    "sous-marin"(d) {
+      const P = octets(d.pf), PAR_S = 6, km = H / 25, X = (x) => L / 2 + x * km, Y = (y) => H / 2 - y * km;
+      const val = (o) => d.lo + ((o + 0.5) / 256) * (d.hi - d.lo), fin = d.T / PAR_S;
+      return { duree: fin + 2, fixe: 20 / PAR_S, dessine(g, temps) {
+        const t = Math.min(Math.floor(temps * PAR_S), d.T), n = 1 + (t > d.T1) + (t > d.T2);
+        g.fillStyle = "#f3f8fc"; g.fillRect(0, 0, L, H);
+        if (t) {
+          g.strokeStyle = "#a9b7c4"; g.lineWidth = 1;
+          for (let b = 0; b < n; b++) {
+            g.beginPath(); g.arc(X(d.bouees[b][0]), Y(d.bouees[b][1]), d.mesures[t - 1][b] * km, 0, 2 * Math.PI); g.stroke();
+          }
+        }
+        g.fillStyle = ORANGE; g.globalAlpha = 0.6;
+        for (let p = 0; p < d.G; p++) {
+          const q = 2 * (t * d.G + p);
+          g.beginPath(); g.arc(X(val(P[q])), Y(val(P[q + 1])), 2, 0, 2 * Math.PI); g.fill();
+        }
+        g.globalAlpha = 1;
+        g.strokeStyle = ENCRE; g.lineWidth = 1.2; g.beginPath();
+        for (let i = 0; i <= t; i++) g[i ? "lineTo" : "moveTo"](X(d.verite[i][0]), Y(d.verite[i][1]));
+        g.stroke();
+        for (let b = 0; b < n; b++) {
+          const x = X(d.bouees[b][0]), y = Y(d.bouees[b][1]);
+          g.fillStyle = "#33475b"; g.beginPath(); g.moveTo(x, y - 6); g.lineTo(x + 5.5, y + 4); g.lineTo(x - 5.5, y + 4); g.fill();
+        }
+        disque(g, X(d.verite[t][0]), Y(d.verite[t][1]), 4.5, ENCRE);
+      } };
+    },
+
     // Couplage par le passé : marches couplées (mêmes aléas) sur {0, ..., K}, issues de tous les états au
     // temps -T ; tant qu'elles n'ont pas fusionné au temps 0, on repart de deux fois plus loin.
     couplage() {
