@@ -2796,10 +2796,100 @@
     }, depart("sp"));
   }
 
+  // 8. Restauration d'images --------------------------------------------------------------------
+  function restauration(racine, d) {
+    const n = d.n, NT = d.images.length, C = 168, L = 720, H = 336;
+    const ctx = toile(racine, L, H, "Animation : un portrait bruité est restauré par l'échantillonneur de Gibbs.");
+    legende(racine, [[SYMB.trait(COUL.enkf), "tirage en cours"], [SYMB.trait(COUL.pf), "signe de la moyenne"],
+                     [SYMB.trait(COUL.encre2, true), "image la plus probable"]]);
+    const bits = (s) => { const o = octets(s), a = new Uint8Array(n * n); for (let i = 0; i < a.length; i++) a[i] = (o[i >> 3] >> (7 - (i & 7))) & 1; return a; };
+    const images = d.images.map(bits), y = bits(d.y), carte = bits(d.map);
+    const tampon = document.createElement("canvas");
+    tampon.width = tampon.height = n;
+    const tc = tampon.getContext("2d"), pix = tc.createImageData(n, n);
+    // noir(i) : part de noir du pixel i, entre 0 et 1
+    function peint(k, titre, noir) {
+      const x = k * (C + 16);
+      for (let i = 0; i < n * n; i++) {
+        const v = Math.round(255 - noir(i) * 229);
+        pix.data[4 * i] = pix.data[4 * i + 1] = pix.data[4 * i + 2] = v; pix.data[4 * i + 3] = 255;
+      }
+      tc.putImageData(pix, 0, 0);
+      texte(ctx, titre, x, 15, { taille: 13 });
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(tampon, x, 23, C, C);
+      ctx.strokeStyle = COUL.filet; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, 23.5, C - 1, C - 1);
+    }
+    const ligne = d.balayages.map(() => d.err_map);
+    lecteur(racine, NT, 5, function (s) {
+      const f = Math.min(Math.round(s), NT - 1), nb = f - d.debut + 1, somme = new Uint16Array(n * n);
+      for (let k = d.debut; k <= f; k++) for (let i = 0; i < n * n; i++) somme[i] += images[k][i];
+      ctx.clearRect(0, 0, L, H);
+      peint(0, "Image bruitée", (i) => y[i]);
+      peint(1, "Tirage en cours", (i) => images[f][i]);
+      peint(2, "Moyenne des tirages", nb > 0 ? (i) => somme[i] / nb : () => 0.12);
+      if (nb <= 0) texte(ctx, "rodage", 2 * (C + 16) + C / 2, 23 + C / 2, { taille: 13, couleur: COUL.encre2, alignement: "center", base: "middle" });
+      peint(3, "Image la plus probable", (i) => carte[i]);
+      bande(ctx, { x: 44, y: 224, L: 668, H: 84 }, {
+        n: NT, ymin: 0, ymax: 0.21, curseur: f, graduations: [[0, "0 %"], [0.1, "10 %"], [0.2, "20 %"]],
+        series: [{ v: ligne, couleur: COUL.encre2, tirets: true }, { v: d.err_image, couleur: COUL.enkf }, { v: d.err_moyenne, couleur: COUL.pf }],
+        titre: "Proportion de pixels faux", abscisse: "tirages",
+      });
+      const b = d.balayages[f];
+      return (b === 0 ? "Départ : image bruitée" : b + (b > 1 ? " balayages" : " balayage") + " de l'échantillonneur de Gibbs") +
+        ". Pixels faux : tirage " + pct(d.err_image[f]) + (nb > 0 ? ", moyenne de " + nb + (nb > 1 ? " tirages " : " tirage ") + pct(d.err_moyenne[f]) : "") + ".";
+    }, depart("re"));
+  }
+
+  // 9. MCMC en grande dimension -----------------------------------------------------------------
+  function dimension(racine, d) {
+    const P = d.points, NT = d.n / d.pas + 1, L = 720, H = 400;
+    const ctx = toile(racine, L, H, "Animation : marche aléatoire et pCN explorent la loi a posteriori d'une fonction inconnue.");
+    legende(racine, [[`<rect x="2" y="2" width="22" height="10" fill="#d9dde2"/>`, "loi a posteriori exacte (95 %)"], [SYMB.trait(COUL.encre2, true), "sa moyenne"],
+                     [SYMB.trait(COUL.pf), "marche aléatoire"], [SYMB.trait(COUL.enkf), "pCN"]]);
+    const lit = (s) => Array.from(octets(s), (o) => d.lo + (o / 255) * (d.hi - d.lo));
+    const m = lit(d.m), bas = lit(d.bas), haut = lit(d.haut);
+    const algos = [["marche", "Marche aléatoire", COUL.pf], ["pcn", "pCN", COUL.enkf]]
+      .map(([c, nom, couleur]) => ({ nom, couleur, courant: lit(d[c].courant), moyenne: lit(d[c].moyenne), erreur: d[c].erreur }));
+    lecteur(racine, NT, 8, function (s) {
+      const f = Math.min(Math.floor(s), NT - 1);
+      ctx.clearRect(0, 0, L, H);
+      algos.forEach((a, k) => {
+        const g = { x: 8 + k * 362, y: 26, L: 342, H: 214 };
+        cadre(ctx, g, a.nom, a.couleur);
+        const X = (j) => g.x + ((j + 1) / (P + 1)) * g.L, Y = (v) => g.y + ((1.25 - v) / 2.5) * g.H;
+        ctx.save(); ctx.beginPath(); ctx.rect(g.x + 1, g.y + 1, g.L - 2, g.H - 2); ctx.clip();
+        ctx.fillStyle = "#d9dde2"; ctx.beginPath(); ctx.moveTo(g.x, Y(0));
+        for (let j = 0; j < P; j++) ctx.lineTo(X(j), Y(haut[j]));
+        ctx.lineTo(g.x + g.L, Y(0));
+        for (let j = P - 1; j >= 0; j--) ctx.lineTo(X(j), Y(bas[j]));
+        ctx.fill();
+        const courbe = (v, dec, couleur, larg, alpha, tirets) => {
+          ctx.strokeStyle = couleur; ctx.lineWidth = larg; ctx.globalAlpha = alpha; ctx.setLineDash(tirets || []);
+          ctx.beginPath(); ctx.moveTo(g.x, Y(0));
+          for (let j = 0; j < P; j++) ctx.lineTo(X(j), Y(v[dec + j]));
+          ctx.lineTo(g.x + g.L, Y(0)); ctx.stroke(); ctx.globalAlpha = 1; ctx.setLineDash([]);
+        };
+        courbe(a.courant, f * P, a.couleur, 1.1, 0.55);
+        courbe(a.moyenne, f * P, a.couleur, 2.6, 1);
+        courbe(m, 0, COUL.encre2, 1.5, 1, [5, 4]);
+        ctx.restore();
+      });
+      texte(ctx, "trait fin : fonction courante ; trait épais : moyenne depuis le départ", L / 2, 258, { taille: 12, couleur: COUL.encre2, alignement: "center" });
+      bande(ctx, { x: 48, y: 296, L: 664, H: 80 }, {
+        n: NT, log: true, ymin: 0.03, ymax: 3, curseur: f, graduations: [[0.03, "0,03"], [0.1, "0,1"], [1, "1"]],
+        series: algos.map((a) => ({ v: a.erreur, couleur: a.couleur })),
+        titre: "Erreur sur la moyenne a posteriori, en écarts types", abscisse: "itérations",
+      });
+      return milliers(f * d.pas) + " itérations. Erreur : marche aléatoire " + fr(algos[0].erreur[f], 2) + ", pCN " + fr(algos[1].erreur[f], 2) + " écart type.";
+    }, depart("gd"));
+  }
+
   function installe() {
     const scenes = [["anim-l63", "donnees-l63", lorenz63], ["anim-l96", "donnees-l96", lorenz96],
                     ["anim-sous-marin", "donnees-sous-marin", sousMarin], ["anim-parrep", "donnees-parrep", parrep],
-                    ["anim-dechiffrement", "donnees-dechiffrement", dechiffrement], ["anim-ising", "donnees-ising", ising], ["anim-splitting", "donnees-splitting", splitting]];
+                    ["anim-dechiffrement", "donnees-dechiffrement", dechiffrement], ["anim-ising", "donnees-ising", ising], ["anim-splitting", "donnees-splitting", splitting],
+                    ["anim-restauration", "donnees-restauration", restauration], ["anim-dimension", "donnees-dimension", dimension]];
     for (const [id, idDonnees, construit] of scenes) {
       const fig = document.getElementById(id), d = lire(idDonnees);
       if (!fig || !d) continue;

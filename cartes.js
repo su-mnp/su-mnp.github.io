@@ -239,6 +239,59 @@
       } };
     },
 
+    // Restauration d'images : image bruitée, tirage de Gibbs et moyenne des tirages.
+    restauration(d) {
+      const n = d.n, NT = d.images.length, PAR_S = 5, fin = (NT - 1) / PAR_S;
+      const bits = (s) => { const o = octets(s), a = new Uint8Array(n * n); for (let i = 0; i < a.length; i++) a[i] = (o[i >> 3] >> (7 - (i & 7))) & 1; return a; };
+      const images = d.images.map(bits), tampon = document.createElement("canvas");
+      tampon.width = tampon.height = n;
+      const tc = tampon.getContext("2d"), pix = tc.createImageData(n, n);
+      const peint = (g, k, titre, noir) => {
+        for (let i = 0; i < n * n; i++) { const v = 255 - noir(i) * 229; pix.data[4 * i] = pix.data[4 * i + 1] = pix.data[4 * i + 2] = v; pix.data[4 * i + 3] = 255; }
+        tc.putImageData(pix, 0, 0);
+        const x = 9 + k * 137;
+        g.drawImage(tampon, x, 19, 128, 128);
+        g.fillStyle = ENCRE; g.fillText(titre, x + 64, 13);
+      };
+      return { duree: fin + 2, fixe: fin, dessine(g, t) {
+        const f = Math.min(Math.floor(t * PAR_S), NT - 1), nb = f - d.debut + 1, somme = new Uint16Array(n * n);
+        for (let k = d.debut; k <= f; k++) for (let i = 0; i < n * n; i++) somme[i] += images[k][i];
+        g.fillStyle = "#ffffff"; g.fillRect(0, 0, L, H);
+        g.font = "11px sans-serif"; g.textAlign = "center"; g.textBaseline = "alphabetic";
+        peint(g, 0, "image bruitée", (i) => images[0][i]);
+        peint(g, 1, "tirage", (i) => images[f][i]);
+        peint(g, 2, "moyenne", nb > 0 ? (i) => somme[i] / nb : (i) => images[f][i]);
+      } };
+    },
+
+    // Grande dimension : marche aléatoire et pCN sur un problème inverse.
+    dimension(d) {
+      const P = d.P, PAR_S = 6, fin = (d.NT - 1) / PAR_S;
+      const lit = (s) => Array.from(octets(s), (o) => d.lo + (o / 255) * (d.hi - d.lo));
+      const bas = lit(d.bas), haut = lit(d.haut);
+      const algos = [["marche aléatoire", d.marche, ORANGE], ["pCN", d.pcn, BLEU]].map(([nom, a, c]) => [nom, lit(a.courant), lit(a.moyenne), c]);
+      return { duree: fin + 2, fixe: 1.5, dessine(g, t) {
+        const f = Math.min(Math.floor(t * PAR_S), d.NT - 1);
+        g.fillStyle = "#ffffff"; g.fillRect(0, 0, L, H);
+        g.lineJoin = "round"; g.font = "12px sans-serif"; g.textAlign = "center"; g.textBaseline = "alphabetic";
+        algos.forEach(([nom, courant, moyenne, couleur], k) => {
+          const x0 = 10 + k * 205, l = 195, X = (j) => x0 + ((j + 0.5) / P) * l, Y = (v) => 18 + ((1.05 - v) / 2.05) * (H - 24);
+          g.fillStyle = "#e1e6eb"; g.beginPath(); g.moveTo(x0, Y(0));
+          for (let j = 0; j < P; j++) g.lineTo(X(j), Y(haut[j]));
+          g.lineTo(x0 + l, Y(0));
+          for (let j = P - 1; j >= 0; j--) g.lineTo(X(j), Y(bas[j]));
+          g.fill();
+          const courbe = (v, larg, alpha) => {
+            g.strokeStyle = couleur; g.lineWidth = larg; g.globalAlpha = alpha; g.beginPath(); g.moveTo(x0, Y(0));
+            for (let j = 0; j < P; j++) g.lineTo(X(j), Y(v[f * P + j]));
+            g.lineTo(x0 + l, Y(0)); g.stroke(); g.globalAlpha = 1;
+          };
+          courbe(courant, 1, 0.55); courbe(moyenne, 2.4, 1);
+          g.fillStyle = ENCRE; g.fillText(nom, x0 + l / 2, 13);
+        });
+      } };
+    },
+
     // Couplage par le passé : marches couplées (mêmes aléas) sur {0, ..., K}, issues de tous les états au
     // temps -T ; tant qu'elles n'ont pas fusionné au temps 0, on repart de deux fois plus loin.
     couplage() {
