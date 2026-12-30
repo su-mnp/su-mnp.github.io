@@ -201,11 +201,7 @@ Les <a href="https://su-mnp.github.io/sujets/">sujets proposés</a> ont chacun l
 
 
 
-<section class="tlh" id="tlh" aria-labelledby="tlh-title">
-  <div class="tlh-head">
-    <h3 id="tlh-title">Séances</h3>
-    <p class="tlh-status" id="tlh-status"></p>
-  </div>
+<section class="tlh" id="tlh" aria-label="Calendrier des séances">
   <ol class="tlh-track">
     
     
@@ -337,18 +333,12 @@ Les <a href="https://su-mnp.github.io/sujets/">sujets proposés</a> ont chacun l
     // long breaks (holidays) are drawn as a dashed segment
     if (i > 0 && day(el) - day(stops[i - 1]) > 10 * 864e5) el.classList.add("after-gap");
   });
-  var sessions = stops.filter(function (el) { return el.classList.contains("tlh-session") && !el.dataset.extra; });
-  var done = sessions.filter(function (el) { return el.classList.contains("is-past"); }).length;
-  var status = document.getElementById("tlh-status");
   if (current >= 0) {
     var isToday = day(stops[current]) === today;
     var label = isToday ? "Aujourd'hui" : "À venir";
     stops[current].classList.add(isToday ? "is-today" : "is-next");
     stops[current].querySelector(".tlh-flag").textContent = label;
     infos[current].querySelector(".tlh-badge").textContent = label;
-    status.textContent = done + (done > 1 ? " séances effectuées" : " séance effectuée") + " sur " + sessions.length;
-  } else {
-    status.textContent = "Le module est terminé. Merci !";
   }
 
   // details: the pinned item (by default the current one), or the one hovered or focused

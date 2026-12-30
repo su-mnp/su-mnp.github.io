@@ -476,3 +476,7 @@ dialog.verrou::backdrop { background: rgba(15,23,42,.45); }
 .documents li { margin: .5rem 0; }
 .documents .note { margin-left: .5rem; white-space: normal; }
 .documents + .info-note { margin: .5rem 0 1.5rem; font-size: .88rem; color: var(--muted); }
+
+/* Calendrier : directement dans la page, sans carte ni ligne de titre */
+.tlh { margin: 1.2rem 0 2rem; padding: 0; background: none; border: 0; border-radius: 0; }
+.tlh-track { margin-top: 0; }
