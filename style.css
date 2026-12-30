@@ -447,3 +447,8 @@ dialog.verrou::backdrop { background: rgba(15,23,42,.45); }
   border: 1px solid var(--line); background: var(--card); color: var(--fg); }
 .verrou button.verrou-ouvrir { border-color: transparent; color: #fff; background: linear-gradient(135deg, #1f5fa8 0%, #2980d4 100%); }
 .verrou button:disabled { opacity: .6; cursor: progress; }
+
+/* Bandeau : l'animation occupe presque toute la hauteur, à droite du titre */
+.hero { min-height: 11.5rem; }
+.hero .hero-bump { height: 84%; max-width: 40%; right: .5rem; }
+@media (max-width: 900px) { .hero { min-height: 0; } .hero .hero-bump { height: auto; width: min(44%, 13rem); max-width: none; } }

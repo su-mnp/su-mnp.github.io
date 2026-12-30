@@ -62,7 +62,7 @@
 (function (global) {
   'use strict';
 
-  var XMIN = -2.35, XMAX = 2.35, YMIN = -1.45, YMAX = 2.25;
+  var XMIN = -2.6, XMAX = 2.6, YMIN = -1.45, YMAX = 2.25;
   var BETA = 1.15, PAS = 0.32, N_MIN = 12, N_MAX = 7000, TRAINE = 70;
   function V(x, y) {
     return 3 * Math.exp(-x * x - (y - 1 / 3) * (y - 1 / 3)) - 3 * Math.exp(-x * x - (y - 5 / 3) * (y - 5 / 3))
@@ -82,7 +82,7 @@
   for (var n = 0; n < N_MAX; n++) {
     var r = PAS * Math.sqrt(-2 * Math.log(1 - rand())), a = 2 * Math.PI * rand();
     var xn = x + r * Math.cos(a), yn = y + r * Math.sin(a), vn = V(xn, yn);
-    if (xn > XMIN && xn < XMAX && yn > YMIN && yn < YMAX && rand() < Math.exp(-BETA * (vn - v))) { x = xn; y = yn; v = vn; }
+    if (Math.abs(xn) < 2.35 && yn > YMIN && yn < YMAX && rand() < Math.exp(-BETA * (vn - v))) { x = xn; y = yn; v = vn; }
     PX.push(x); PY.push(y); PV.push(v);
     VMIN = Math.min(VMIN, v); VMAX = Math.max(VMAX, v);
   }
@@ -99,7 +99,7 @@
   var COUL = PV.map(function (w) { return color((w - VMIN) / (0.75 * (VMAX - VMIN)), 0.8); });
 
   // Chronologie (secondes)
-  var T_GROW = 10, T_HOLD = 3, T_END = T_GROW;
+  var T_GROW = 10, T_HOLD = 4, T_END = T_GROW;
 
   function metropolisLogo(canvas, opts) {
     opts = opts || {};
@@ -165,7 +165,7 @@
   global.metropolisLogo = metropolisLogo;
 })(window);
 
-var logo = metropolisLogo(document.getElementById('hero-logo-anim'));
+var logo = metropolisLogo(document.getElementById('hero-logo-anim'), { loop: true });   // rejouée en boucle
 if (location.hash === '#fin') logo.drawAt(logo.duration);   // image finale, pour une capture d'écran
 </script>
 
@@ -357,10 +357,11 @@ en binôme, on approfondit un sujet, on lit les articles qui s’y rapportent et
 
 
 <div class="instructions">
-<h2>Objectifs pédagogiques</h2><p>Les objectifs pédagogiques de la voie projet sont les suivants :</p><ul><li><p>Comprendre de manière approfondie un sujet lié aux méthodes numériques probabilistes, en lisant la littérature scientifique associée et en mettant en œuvre les algorithmes décrits dans les articles.</p></li><li><p>Synthétiser un article scientifique, en rédigeant un résumé clair et concis.</p></li><li><p>Enseigner une méthode numérique aux autres élèves, par un exposé oral illustré d’exemples.</p></li><li><p>Présenter des résultats numériques de manière claire et pédagogique, en se servant de visualisations et de graphiques pertinents.</p></li></ul>
+<h2>Objectifs pédagogiques</h2><p>Les objectifs pédagogiques de la voie projet sont les suivants :</p><ul><li><p>Devenir expert sur un sujet pointu en méthodes numériques probabilistes, en lisant la littérature scientifique et en mettant en œuvre les algorithmes décrits dans les articles.</p></li><li><p>Synthétiser un article scientifique, en rédigeant un résumé clair et concis.</p></li><li><p>Enseigner une méthode numérique aux autres élèves, par un exposé oral illustré d’exemples.</p></li><li><p>Présenter des résultats numériques de manière claire et pédagogique, en se servant de visualisations et de graphiques pertinents.</p></li></ul>
 <h2>Calendrier et programme</h2><p>Toutes les séances ont lieu le mardi de <strong>9h</strong> à <strong>12h</strong>.</p><ul><li><p><strong>Mardi 05/01.</strong> Séance de TP, avec prise en main des outils et mise en œuvre de méthodes vues pendant les quatre premières séances du cours. À la fin de la séance, chaque binôme choisit son sujet.</p></li><li><p><strong>Mardi 12/01</strong>. Revue de la littérature sur le sujet choisi. Avant la séance, chaque binôme identifie un article scientifique à étudier en profondeur sur le sujet choisi. Un résumé de trois pages de cet article est à remettre au début de la séance suivante.</p></li><li><p><strong>Mardis 19/01, 26/01</strong>. Séances de travail sur le projet, en binôme, avec un point d’avancement au début de chaque séance.</p></li><li><p><strong>Mardi 2 février.</strong> <span class="vert">Soutenance</span> (voir ci-dessous): chaque binôme présente son projet devant les autres élèves.</p></li></ul>
 <h2>Modalités d’évaluation</h2><ul><li><p>Pour le <strong>mardi 19/01</strong>, en début de séance. <span class="vert">Remise d’un résumé d’un article scientifique</span> sur le sujet choisi, sous forme d’un document PDF ou HTML de trois pages maximum.</p></li><li><p><strong>Mardi 2 février.</strong> <span class="vert">Soutenance</span>: chaque binôme présente son projet devant les autres élèves. Chaque présentation devra durer environ 20 minutes, et sera suivie de 10 minutes de questions. Le but de la soutenance est d’expliquer le projet de la manière la plus claire possible.</p></li></ul><p>La note finale, sur 20, se décompose ainsi :</p><table><thead><tr><th><strong>Élément</strong></th><th><strong>Date</strong></th><th><strong>Note</strong></th></tr></thead><tbody><tr><td>Participation en petite classe</td><td>séances du 05/01 au 26/01</td><td><span class="afaire">2</span> points</td></tr><tr><td>Résumé d’un article scientifique</td><td>à remettre le 19/01</td><td><span class="afaire">6</span> points</td></tr><tr><td>Soutenance</td><td>02/02</td><td><span class="afaire">12</span> points</td></tr><tr><td><strong>Total</strong></td><td></td><td><strong>20 points</strong></td></tr></tbody></table>
 <h2>Choix du sujet</h2><p>Une liste de sujets est proposée ci-dessous. Chaque binôme peut soit choisir un sujet parmi cette liste, soit proposer un sujet différent, à condition que le sujet soit validé par l’enseignant. Le sujet du projet devra être choisi au plus tard au début de la séance du <strong>mardi 12 janvier</strong>.</p>
+<h2>Outils informatiques</h2><p>Les binômes sont libres de choisir les outils informatiques qu’ils souhaitent pour le projet. On pourra par exemple utliser</p><ul><li><p>Les outils <em>LaTeX</em> ou <em>Typst</em> pour la rédaction du résumé et de la présentation de soutenance.</p></li><li><p>Les langages <em>Python</em>, <em>Julia</em>, ou <em>R</em> pour la programmation des algorithmes et la visualisation des résultats numériques.</p></li><li><p>Un <em>Jupyter Notebook</em> pour combiner code et résultats dans un même document. Jupyter permet un export facile vers PDF ou HTML.</p></li><li><p><em>VS Code</em> comme environnement de développement.</p></li></ul>
 <h2>Utilisation de l’IA</h2><p>L’utilisation d’outils IA est autorisée pour ce cours, sous réserve de respecter les règles suivantes :</p><ul><li><p>Toute utilisation d’IA doit être clairement indiquée. Si l’IA a été utilisée pour le résumé d’un article scientifique, un paragraphe détaillant le modèle utilisé et la manière dont il a été utilisée doit être inclus dans le résumé.</p></li><li><p>Par souci d’équité entre les binômes, seuls les modèles gratuits pour tous pourront être utilisés, par exemple ceux qui sont disponibles via opencode. Voir <a href="https://opencode.ai/">https://opencode.ai/</a> pour plus d’informations.</p></li></ul>
 
 </div>
