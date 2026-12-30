@@ -419,6 +419,18 @@ math:not([display="block"]) { white-space: nowrap; }
 .avec-vignette .sujet-num { top: 10rem; }
 @media (max-width: 640px) { .sujets { grid-template-columns: 1fr; } }
 
+/* Page simple en Markdown (templates/page.html) : étapes numérotées, commandes et touches */
+.page h3 { margin: 1.6rem 0 .5rem; font-size: 1.08rem; }
+.page ol, .page ul { padding-left: 1.4rem; }
+.page li { margin: .45rem 0; }
+.page code { padding: .08em .35em; font-family: "DejaVu Sans Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: var(--accent-soft); border-radius: 4px; white-space: nowrap; }
+.page pre { margin: .7rem 0 1.1rem; padding: .75rem 1rem; overflow-x: auto; background: var(--card);
+  border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 8px; }
+.page pre code { padding: 0; font-size: .9rem; background: none; white-space: pre; }
+.page kbd { padding: .05em .4em; font-family: inherit; font-size: .85em; background: var(--card);
+  border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; white-space: nowrap; }
+
 /* Fiche d'un sujet */
 .num .ia { margin-left: .6rem; }
 h1 .ia { margin-left: .7rem; padding: .1rem .6rem; font-size: .8rem; vertical-align: .5em; }

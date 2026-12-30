@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Outils · Méthodes numériques probabilistes</title>
+  <link rel="icon" type="image/png" href="https://su-mnp.github.io/img/favicon.png">
+  <meta name="description" content="Voie projet du cours de méthodes numériques probabilistes — M2 Mathématiques de la modélisation, Sorbonne Université">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="https://su-mnp.github.io/style.css">
+  <script defer src="https://su-mnp.github.io/verrou.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="https://su-mnp.github.io">
+        <img src="https://su-mnp.github.io/img/logo.svg" alt="">
+        <span>Méthodes numériques probabilistes</span>
+      </a>
+      <button type="button" class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="site-nav">
+        <i class="bi bi-list"></i>
+      </button>
+      <nav id="site-nav">
+        
+        
+        <a href="https://su-mnp.github.io/"><i class="bi bi-house"></i> Accueil</a>
+        
+        
+        <a href="https://su-mnp.github.io/sujets/"><i class="bi bi-lightbulb"></i> Sujets</a>
+        
+        
+        <a href="https://su-mnp.github.io/outils/" class="active"><i class="bi bi-tools"></i> Outils</a>
+        
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    
+
+<h1>Outils <span class="ia">Assisté par IA</span></h1>
+<div class="instructions page">
+<p>Chaque binôme choisit librement ses outils. Cette page explique comment installer deux d’entre eux : <strong>VS Code</strong>, pour écrire et exécuter du code et des notebooks, et <strong>OpenCode</strong>, un assistant de programmation qui donne accès à des modèles d’IA gratuits.</p>
+<h2 id="vs-code">VS Code</h2>
+<p><a rel="external" href="https://code.visualstudio.com/">VS Code</a> est un éditeur de code gratuit, pour Windows, macOS et Linux.</p>
+<ol>
+<li>Télécharger VS Code sur <a rel="external" href="https://code.visualstudio.com/">code.visualstudio.com</a> et l’installer.</li>
+<li>Installer Python, s’il ne l’est pas déjà : depuis <a rel="external" href="https://www.python.org/downloads/">python.org</a>, ou avec la distribution <a rel="external" href="https://www.anaconda.com/download">Anaconda</a>, qui contient déjà NumPy, SciPy, Matplotlib et Jupyter.</li>
+<li>Dans VS Code, ouvrir le panneau des extensions (<kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>X</kbd>, ou <kbd>Cmd</kbd>+<kbd>Maj</kbd>+<kbd>X</kbd> sur macOS), chercher « Jupyter » et installer l’<strong><a rel="external" href="https://marketplace.visualstudio.com/items?itemName=ms-toolsai.jupyter">extension Jupyter</a></strong> : c’est elle qui permet d’ouvrir et d’exécuter les notebooks (fichiers <code>.ipynb</code>). Installer de la même façon l’<a rel="external" href="https://marketplace.visualstudio.com/items?itemName=ms-python.python">extension Python</a>.</li>
+<li>Ouvrir un notebook, par exemple celui de la séance de TP, disponible sur la <a href="https://su-mnp.github.io/">page d’accueil</a>. Cliquer sur « Select Kernel » (« Sélectionner le noyau ») en haut à droite et choisir l’installation de Python. Si VS Code propose d’installer le paquet <code>ipykernel</code>, accepter.</li>
+</ol>
+<p>Le notebook du TP utilise NumPy, SciPy et Matplotlib. Sans Anaconda, on les installe dans un terminal :</p>
+<pre><code>pip install numpy scipy matplotlib
+</code></pre>
+<p>Pour programmer en Julia, installer <a rel="external" href="https://julialang.org/downloads">Julia</a> puis l’<a rel="external" href="https://marketplace.visualstudio.com/items?itemName=julialang.language-julia">extension Julia</a> de VS Code.</p>
+<h2 id="opencode">OpenCode</h2>
+<p><a rel="external" href="https://opencode.ai">OpenCode</a> est un assistant de programmation libre. On lui écrit une demande, en français ou en anglais ; il lit les fichiers du dossier, propose des modifications et exécute des commandes. Il s’utilise dans un terminal, et il existe aussi en application de bureau.</p>
+<p>OpenCode donne accès à des modèles gratuits, les seuls autorisés pour le projet. Les règles d’utilisation de l’IA sont sur la <a href="https://su-mnp.github.io/">page d’accueil</a> : en particulier, toute utilisation doit être indiquée.</p>
+<h3 id="installation">Installation</h3>
+<p>Sur macOS et Linux, dans un terminal :</p>
+<pre><code>curl -fsSL https://opencode.ai/v2/install | bash
+</code></pre>
+<p>Sur Windows, dans PowerShell (la commande précédente n’y fonctionne pas) :</p>
+<pre><code>winget install --id Anomaly.OpenCode --exact
+</code></pre>
+<p>Sur tous les systèmes, si <a rel="external" href="https://nodejs.org/">Node.js</a> est installé :</p>
+<pre><code>npm install -g @opencode/cli
+</code></pre>
+<p>Les autres méthodes et l’application de bureau sont décrites dans la <a rel="external" href="https://opencode.ai/docs/">documentation d’OpenCode</a>.</p>
+<h3 id="premiers-pas">Premiers pas</h3>
+<p>Ouvrir un terminal dans le dossier du projet (dans VS Code : menu « Terminal », puis « Nouveau terminal ») et lancer :</p>
+<pre><code>opencode
+</code></pre>
+<p>Écrire sa demande, puis appuyer sur <kbd>Entrée</kbd>. OpenCode travaille dans le dossier où il a été lancé : il n’y voit que les fichiers de ce dossier.</p>
+<ul>
+<li>Taper <code>@</code> pour chercher un fichier et le joindre à la demande, par exemple <code>Explique @metropolis.py</code>.</li>
+<li>Taper <code>/</code> pour afficher la liste des commandes.</li>
+</ul>
+<h3 id="commandes-utiles">Commandes utiles</h3>
+<ul>
+<li><strong><code>/models</code></strong> : choisir le modèle de la session en cours. La liste se filtre en tapant quelques lettres ; les modèles gratuits portent la mention « Free ». Raccourci : <kbd>Ctrl</kbd>+<kbd>X</kbd> puis <kbd>M</kbd>.</li>
+<li><strong><code>/resume</code></strong> : reprendre une conversation précédente, choisie dans la liste des sessions. La commande s’appelle aussi <code>/sessions</code>. Depuis le terminal, <code>opencode --continue</code> reprend directement la dernière session.</li>
+<li><strong><code>/effort</code></strong> : régler l’effort de raisonnement du modèle, quand celui-ci le permet (un effort plus élevé donne des réponses plus réfléchies, mais plus lentes). OpenCode appelle ces réglages des variantes : la commande s’appelle aussi <code>/variants</code>, et <kbd>Ctrl</kbd>+<kbd>T</kbd> passe à la variante suivante.</li>
+<li><strong><code>/new</code></strong> : commencer une nouvelle session, pour une nouvelle tâche.</li>
+<li><strong><code>/undo</code></strong> : annuler la dernière demande et les modifications de fichiers qui l’ont suivie ; <code>/redo</code> les rétablit.</li>
+<li><strong><code>/exit</code></strong> : quitter OpenCode.</li>
+</ul>
+<p>Ces commandes ont été vérifiées avec la version 2.4 d’OpenCode (décembre 2026) ; elles peuvent changer d’une version à l’autre.</p>
+
+</div>
+
+  </main>
+  <footer class="pied wrap">
+    <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" rel="license">CC BY 4.0</a> Urbain Vaes
+    <span aria-hidden="true">·</span>
+    Site créé avec <a href="https://www.getzola.org">Zola</a>
+  </footer>
+  <nav class="toc" id="toc" aria-label="Sur cette page" hidden></nav>
+<script>
+// Table des matières de la page, dans la marge de droite (comme « On this page » de Quarto).
+// Entrées : les titres de section, et sur la fiche d'un sujet ses rubriques (« Contexte. », …) et son
+// animation. Affichée s'il y a au moins trois entrées et assez de place à droite du texte ; l'entrée de
+// la section en cours de lecture est mise en évidence.
+(function () {
+  var toc = document.getElementById("toc"), main = document.querySelector("main");
+  if (!toc || !main) return;
+  var cibles = [];
+  main.querySelectorAll("h2, article.sujet > p > strong:first-child, figure.anim").forEach(function (el) {
+    var titre, ancre = el;
+    if (el.tagName === "H2") titre = el.textContent;
+    else if (el.tagName === "FIGURE") titre = "Animation";
+    else { titre = el.textContent.replace(/[.\s]+$/, ""); ancre = el.parentElement; }
+    titre = titre.trim();
+    if (!titre) return;
+    if (!ancre.id) {
+      var base = "s-" + titre.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      var id = base, n = 2;
+      while (document.getElementById(id)) id = base + "-" + n++;
+      ancre.id = id;
+    }
+    ancre.classList.add("toc-cible");
+    cibles.push({ el: ancre, titre: titre });
+  });
+  if (cibles.length < 3) return;
+  var h = document.createElement("p");
+  h.className = "toc-titre";
+  h.textContent = "Sur cette page";
+  var ul = document.createElement("ul");
+  cibles.forEach(function (c) {
+    var li = document.createElement("li"), a = document.createElement("a");
+    a.href = "#" + c.el.id;
+    a.textContent = c.titre;
+    li.appendChild(a); ul.appendChild(li);
+    c.lien = a;
+  });
+  toc.appendChild(h); toc.appendChild(ul);
+
+  var attente = false;
+  function place() {                       // visible seulement s'il reste assez de marge à droite du texte
+    var rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    var marge = window.innerWidth - main.getBoundingClientRect().right;
+    toc.hidden = marge < 9 * rem;
+    if (!toc.hidden) toc.style.width = Math.min(15 * rem, marge - 2 * rem) + "px";
+  }
+  function actif() {                       // dernière section dont le début est passé sous le haut de la fenêtre
+    attente = false;
+    if (toc.hidden) return;
+    var seuil = 0.3 * window.innerHeight, i = 0;
+    cibles.forEach(function (c, k) { if (c.el.getBoundingClientRect().top < seuil) i = k; });
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) i = cibles.length - 1;
+    cibles.forEach(function (c, k) { c.lien.classList.toggle("actif", k === i); });
+  }
+  function demande() { if (!attente) { attente = true; requestAnimationFrame(actif); } }
+  window.addEventListener("scroll", demande, { passive: true });
+  window.addEventListener("resize", function () { place(); demande(); });
+  place(); actif();
+})();
+</script>
+<script>
+// Barre de navigation : masquée quand on fait défiler vers le bas, réaffichée dès qu'on remonte.
+(function () {
+  var header = document.querySelector(".site-header");
+  if (!header) return;
+  var last = window.scrollY, ticking = false;
+  function update() {
+    var y = window.scrollY, delta = y - last;
+    if (y <= header.offsetHeight) header.classList.remove("is-hidden");
+    else if (delta > 6 && !header.contains(document.activeElement) && !header.classList.contains("nav-open")) header.classList.add("is-hidden");
+    else if (delta < -6) header.classList.remove("is-hidden");
+    if (Math.abs(delta) > 6 || y <= header.offsetHeight) last = y;
+    ticking = false;
+  }
+  window.addEventListener("scroll", function () {
+    if (!ticking) { ticking = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  header.addEventListener("focusin", function () { header.classList.remove("is-hidden"); });
+  // Menu « hamburger » (petits écrans)
+  var toggle = header.querySelector(".nav-toggle");
+  function setOpen(open) {
+    header.classList.toggle("nav-open", open);
+    toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    toggle.firstElementChild.className = open ? "bi bi-x-lg" : "bi bi-list";
+  }
+  toggle.addEventListener("click", function () { setOpen(!header.classList.contains("nav-open")); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && header.classList.contains("nav-open")) { setOpen(false); toggle.focus(); }
+  });
+  document.addEventListener("click", function (e) {
+    if (header.classList.contains("nav-open") && !header.contains(e.target)) setOpen(false);
+  });
+})();
+</script>
+</body>
+</html>
