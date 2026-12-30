@@ -1,6 +1,6 @@
 /* Vignettes animées des cartes de la page des sujets (données : scripts/cartes.py).
-   Purement décoratives : elles s'arrêtent hors de l'écran, et restent fixes si le système demande
-   de réduire les animations. Pour vérifier un instant donné, en pause : #t=6.5 (secondes) dans l'adresse. */
+   Purement décoratives : elles sont fixes, et ne s'animent que lorsque la souris passe sur la carte ;
+   elles restent toujours fixes si le système demande de réduire les animations. Pour vérifier un instant donné, en pause : #t=6.5 (secondes) dans l'adresse. */
 (function () {
   "use strict";
   const L = 420, H = 150, ENCRE = "#1a1a1a", BLEU = "#257de0", ORANGE = "#f47230";
@@ -143,20 +143,27 @@
     const g = c.getContext("2d"), v = vignettes[nom](donnees[nom]);
     g.scale(dpr, dpr);
     if (fige) { v.dessine(g, Math.min(+fige[1], v.duree)); return; }
-    if (calme || !("IntersectionObserver" in window)) { v.dessine(g, v.fixe); return; }
-    let t = 0, dernier = null, visible = false;
+    // Image fixe par défaut ; l'animation ne joue, depuis le début et en boucle, que tant que la souris
+    // est sur la carte (ou que la carte a le focus du clavier), puis l'image fixe revient.
+    v.dessine(g, v.fixe);
+    if (calme) return;
+    const carte = c.closest("a") || c;
+    let t = 0, dernier = null, joue = false, survol = false, focus = false;
     function boucle(ts) {
-      if (!visible) { dernier = null; return; }
+      if (!joue) return;
       if (dernier !== null) t = (t + Math.min((ts - dernier) / 1000, 0.1)) % v.duree;
       dernier = ts;
       v.dessine(g, t);
       requestAnimationFrame(boucle);
     }
-    v.dessine(g, 0);
-    new IntersectionObserver((es) => {
-      const avant = visible;
-      visible = es[es.length - 1].isIntersecting;
-      if (visible && !avant && dernier === null) requestAnimationFrame(boucle);
-    }).observe(c);
+    function regle() {
+      const veut = survol || focus;
+      if (veut && !joue) { joue = true; t = 0; dernier = null; requestAnimationFrame(boucle); }
+      if (!veut && joue) { joue = false; v.dessine(g, v.fixe); }
+    }
+    carte.addEventListener("mouseenter", () => { survol = true; regle(); });
+    carte.addEventListener("mouseleave", () => { survol = false; regle(); });
+    carte.addEventListener("focus", () => { focus = carte.matches(":focus-visible"); regle(); });
+    carte.addEventListener("blur", () => { focus = false; regle(); });
   });
 })();
