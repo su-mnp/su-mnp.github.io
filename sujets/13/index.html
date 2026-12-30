@@ -842,9 +842,6 @@
     }
     rendu();
     lance(!calme && depart === undefined);
-    // Pour les zones cliquables d'une scène : aller à une position, calculée à partir de la position
-    // courante, sans changer l'état lecture ou pause.
-    return { aller: function (cible) { s = Math.max(0, Math.min(duree - 1, cible(s))); attente = 0; rendu(); } };
   }
 
   // Bande de courbes sous une animation. series : [{v, couleur, tirets}], abscisses 0..n-1.
@@ -1187,12 +1184,56 @@
     const N = d.N, T = d.T, NX = d.nx, NY = d.ny, W = N + 1;
     const pos = octets(d.pos), statut = octets(d.statut);
     const DECOR = 0, DEPH = 1, PAR = 2, SORTIE = 3, PRETE = 2, GAGNANTE = 3;
-    const L = 720, H = 528;
-    const ctx = toile(racine, L, H, "Animation : la méthode des répliques parallèles sur un paysage d'énergie à trois puits.");
-    const carte = { x: 8, y: 10, L: 380, H: 380 };
-    const cw = carte.L / NX, ch = carte.H / NY;
-    const X = (i) => carte.x + (i + 0.5) * cw, Y = (j) => carte.y + carte.H - (j + 0.5) * ch;
-    const ORANGE = COUL.pf, BLEU = COUL.enkf, PALE = "#b9b9b4";
+    const ORANGE = COUL.pf, BLEU = COUL.enkf, PALE = "#b9b9b4", FOND = "#f1f0ec";
+    const COULEUR = [COUL.encre2, PALE, BLEU];            // une couleur par étape
+    const C = 380, cw = C / NX, ch = C / NY;              // la carte : une toile carrée de côté logique C
+    const X = (i) => (i + 0.5) * cw, Y = (j) => C - (j + 0.5) * ch;
+    const nomPuits = (e) => "puits " + (d.noms[e] === "haut" ? "du haut" : d.noms[e]);
+    // N'écrit dans la page que ce qui change, pour ne pas la recalculer à chaque trame.
+    const ecrit = (e, s) => { if (e.textContent !== s) e.textContent = s; };
+    const style = (e, prop, v) => { if (e.style[prop] !== v) e.style[prop] = v; };
+
+    // Tout le texte de la scène est du texte de la page (HTML) ; les toiles ne portent que les dessins.
+    const haut = el("div", { class: "pr-haut" }, racine);
+    const cadre = el("div", { class: "pr-carte" }, haut);
+    const ctx = toile(cadre, C, C, "Animation : la méthode des répliques parallèles sur un paysage d'énergie à trois puits.");
+    for (let e = 0; e < 3; e++) {
+      const m = d.minima[e], nom = el("span", { class: "pr-puits" }, cadre, nomPuits(e));
+      nom.style.left = (X(m[0]) / C) * 100 + "%";
+      nom.style.top = (Y(m[1] + (e === 1 ? 7 : -9)) / C) * 100 + "%";
+    }
+    const etapes = [
+      ["1. Décorrélation", "La trajectoire de référence avance seule. Elle doit passer " + d.t_corr + " pas de suite dans le même état."],
+      ["2. Déphasage", N + " répliques partent du même point. Chacune doit passer " + d.t_phase + " pas de suite dans l'état, sinon elle repart."],
+      ["3. Étape parallèle", "Les " + N + " répliques avancent ensemble. La première sortie arrête tout et donne le nouvel état."],
+    ];
+    const liste = el("ol", { class: "pr-etapes" }, haut);
+    const vues = etapes.map(function (etape, e) {
+      const li = el("li", {}, liste);
+      el("strong", {}, li, etape[0]);
+      el("p", {}, li, etape[1]);
+      const jauge = el("div", { class: "pr-jauge" }, li), plein = el("div", {}, jauge);
+      plein.style.background = COULEUR[e];
+      return { li: li, plein: plein, note: el("p", { class: "pr-note" }, li) };
+    });
+
+    // Les deux barres de temps : une toile très basse par barre, étirée par la feuille de style.
+    const temps = el("div", { class: "pr-temps" }, racine), LB = 1120;
+    function piste(nom) {
+      el("span", { class: "pr-nom" }, temps, nom);
+      const p = el("div", { class: "pr-piste" }, temps);
+      const c = el("canvas", { "aria-hidden": "true" }, p);
+      c.width = LB; c.height = 4;
+      return { g: c.getContext("2d"), valeur: el("span", { class: "pr-valeur" }, p) };
+    }
+    const pistes = [piste("Temps simulé"), piste("Temps de calcul")];
+    const tmax = d.tsim[T - 1], pasGrad = tmax > 30000 ? 10000 : 5000;
+    el("span", {}, temps);
+    const axe = el("div", { class: "pr-axe" }, temps);
+    for (let t = 0; t <= tmax; t += pasGrad) el("span", {}, axe, milliers(t)).style.left = (t / tmax) * 100 + "%";
+    el("span", {}, temps);
+    el("div", { class: "pr-unite" }, temps, "nombre de pas de la chaîne");
+
     legende(racine, [
       [SYMB.verite, "trajectoire de référence"],
       [SYMB.nuage(BLEU), "répliques"],
@@ -1205,7 +1246,7 @@
     // Paysage : plus le potentiel est bas, plus le gris est sombre ; une image par état actif.
     function paysage(actif) {
       const c = document.createElement("canvas"), k = 2;
-      c.width = carte.L * k; c.height = carte.H * k;
+      c.width = C * k; c.height = C * k;
       const g = c.getContext("2d");
       g.scale(k, k);
       for (let i = 0; i < NX; i++) {
@@ -1215,7 +1256,7 @@
           if (d.etiq[i * NY + j] !== actif) ton = 255 - (255 - ton) * 0.4;
           ton = Math.round(ton);
           g.fillStyle = "rgb(" + ton + "," + ton + "," + (ton - 3) + ")";
-          g.fillRect(i * cw - 0.3, carte.H - (j + 1) * ch - 0.3, cw + 0.6, ch + 0.6);
+          g.fillRect(i * cw - 0.3, C - (j + 1) * ch - 0.3, cw + 0.6, ch + 0.6);
         }
       }
       g.strokeStyle = COUL.papier;
@@ -1224,15 +1265,14 @@
       for (let i = 0; i < NX; i++) {
         for (let j = 0; j < NY; j++) {
           const e = d.etiq[i * NY + j];
-          if (i + 1 < NX && d.etiq[(i + 1) * NY + j] !== e) { g.moveTo((i + 1) * cw, carte.H - j * ch); g.lineTo((i + 1) * cw, carte.H - (j + 1) * ch); }
-          if (j + 1 < NY && d.etiq[i * NY + j + 1] !== e) { g.moveTo(i * cw, carte.H - (j + 1) * ch); g.lineTo((i + 1) * cw, carte.H - (j + 1) * ch); }
+          if (i + 1 < NX && d.etiq[(i + 1) * NY + j] !== e) { g.moveTo((i + 1) * cw, C - j * ch); g.lineTo((i + 1) * cw, C - (j + 1) * ch); }
+          if (j + 1 < NY && d.etiq[i * NY + j + 1] !== e) { g.moveTo(i * cw, C - (j + 1) * ch); g.lineTo((i + 1) * cw, C - (j + 1) * ch); }
         }
       }
       g.stroke();
       return c;
     }
     const fonds = [0, 1, 2].map(paysage);
-    const nomPuits = (e) => "puits " + (d.noms[e] === "haut" ? "du haut" : d.noms[e]);
     const gigue = new Float32Array(2 * W);
     for (let w = 1; w < W; w++) {             // décalage fixe de chaque réplique, pour les distinguer
       gigue[2 * w] = (((w * 7919) % 97) / 97 - 0.5) * 0.6;
@@ -1249,97 +1289,53 @@
       const p = d.phase[f] === SORTIE ? PAR : d.phase[f], der = suites[suites.length - 1];
       if (der && der.p === p && d.phase[f - 1] !== SORTIE) der.f1 = f; else suites.push({ p: p, f0: f, f1: f });
     }
-    const tmax = d.tsim[T - 1], bx = 132, bL = 560, by = 428;
-    const pasGrad = tmax > 30000 ? 10000 : 5000;
     function barres(f) {
-      const ex = (t) => bx + (t / tmax) * bL;
-      texte(ctx, "Temps simulé", bx - 10, by + 12, { taille: 13, alignement: "right" });
-      texte(ctx, "Temps de calcul", bx - 10, by + 40, { taille: 13, alignement: "right" });
-      ctx.fillStyle = "#f1f0ec";
-      ctx.fillRect(bx, by, bL, 16); ctx.fillRect(bx, by + 28, bL, 16);
-      for (const s of suites) {
-        if (s.f0 > f) break;
-        const g = Math.min(f, s.f1);
-        const t0 = s.f0 ? d.tsim[s.f0 - 1] : 0, m0 = s.f0 ? d.mural[s.f0 - 1] : 0;
-        ctx.fillStyle = s.p === DECOR ? COUL.encre2 : s.p === DEPH ? PALE : BLEU;
-        if (d.tsim[g] > t0) ctx.fillRect(ex(t0), by, Math.max(ex(d.tsim[g]) - ex(t0), 0.6), 16);
-        if (d.mural[g] > m0) ctx.fillRect(ex(m0), by + 28, Math.max(ex(d.mural[g]) - ex(m0), 0.6), 16);
-      }
-      texte(ctx, milliers(d.tsim[f]) + " pas", Math.min(ex(d.tsim[f]) + 6, bx + bL - 70), by + 12,
-        { taille: 12, couleur: d.tsim[f] / tmax > 0.86 ? COUL.papier : COUL.encre });
-      texte(ctx, milliers(d.mural[f]) + " pas", ex(d.mural[f]) + 6, by + 40, { taille: 12 });
-      ctx.strokeStyle = COUL.gris;
-      ctx.lineWidth = 1;
-      for (let t = 0; t <= tmax; t += pasGrad) {
-        ctx.beginPath(); ctx.moveTo(ex(t) + 0.5, by + 50); ctx.lineTo(ex(t) + 0.5, by + 55); ctx.stroke();
-        texte(ctx, milliers(t), ex(t), by + 69, { taille: 12, couleur: COUL.encre2, alignement: "center" });
-      }
-      texte(ctx, "nombre de pas de la chaîne", bx + bL, by + 88, { taille: 12, couleur: COUL.encre2, alignement: "right" });
+      const ex = (t) => (t / tmax) * LB;
+      [d.tsim, d.mural].forEach(function (serie, k) {
+        const g = pistes[k].g, valeur = pistes[k].valeur, part = serie[f] / tmax;
+        g.fillStyle = FOND;
+        g.fillRect(0, 0, LB, 4);
+        for (const s of suites) {
+          if (s.f0 > f) break;
+          const fin = Math.min(f, s.f1), t0 = s.f0 ? serie[s.f0 - 1] : 0;
+          g.fillStyle = COULEUR[s.p];
+          if (serie[fin] > t0) g.fillRect(ex(t0), 0, Math.max(ex(serie[fin]) - ex(t0), 0.9), 4);
+        }
+        // La valeur suit le bout de la barre ; près du bord droit, elle passe à l'intérieur, en blanc.
+        const dedans = part > 0.84;
+        ecrit(valeur, milliers(serie[f]) + " pas");
+        style(valeur, "left", dedans ? "auto" : "calc(" + part * 100 + "% + .4em)");
+        style(valeur, "right", dedans ? "calc(" + (1 - part) * 100 + "% + .4em)" : "auto");
+        style(valeur, "color", dedans ? COUL.papier : "");
+      });
     }
 
     // Les trois étapes, à droite de la carte ; l'étape en cours est en noir, avec sa jauge.
-    const etapes = [
-      ["1. Décorrélation", ["La trajectoire de référence avance seule. Elle doit", "passer " + d.t_corr + " pas de suite dans le même état."]],
-      ["2. Déphasage", [N + " répliques partent du même point. Chacune doit", "passer " + d.t_phase + " pas de suite dans l'état, sinon elle repart."]],
-      ["3. Étape parallèle", ["Les " + N + " répliques avancent ensemble. La première", "sortie arrête tout et donne le nouvel état."]],
-    ];
     function panneau(f) {
-      const p = d.phase[f] === SORTIE ? PAR : d.phase[f], x0 = 408, larg = 300;
-      for (let e = 0; e < 3; e++) {
-        const y0 = 22 + e * 128, actif = e === p, encre = actif ? COUL.encre : COUL.gris;
-        if (actif) { ctx.fillStyle = COUL.encre; ctx.fillRect(x0 - 10, y0 - 12, 3, 104); }
-        texte(ctx, etapes[e][0], x0, y0 + 2, { taille: 15, gras: true, couleur: encre });
-        texte(ctx, etapes[e][1][0], x0, y0 + 24, { taille: 12.5, couleur: actif ? COUL.encre2 : COUL.gris });
-        texte(ctx, etapes[e][1][1], x0, y0 + 41, { taille: 12.5, couleur: actif ? COUL.encre2 : COUL.gris });
-        ctx.fillStyle = "#f1f0ec";
-        ctx.fillRect(x0, y0 + 54, larg, 8);
-        if (!actif) continue;
-        let part, note;
-        if (e === DECOR) { part = d.compteur[f] / d.t_corr; note = d.compteur[f] + " pas sur " + d.t_corr + ", " + nomPuits(d.etat[f]); }
-        else if (e === DEPH) { part = d.compteur[f] / N; note = d.compteur[f] + " répliques prêtes sur " + N; }
-        else { part = 1; note = "pas " + d.compteur[f] + " : + " + N + " pas d'horloge par pas de calcul"; }
-        ctx.fillStyle = e === DECOR ? COUL.encre2 : e === DEPH ? PALE : BLEU;
-        ctx.fillRect(x0, y0 + 54, larg * Math.min(part, 1), 8);
-        if (d.phase[f] === SORTIE) {
-          const c = d.cycles.find((c) => f <= c.fin && f >= c.parallele);
-          note = "sortie : M = " + c.M + ", K = " + c.K + ", horloge + " + N + " × " + (c.M - 1) + " + " + c.K + " pas";
+      const p = d.phase[f] === SORTIE ? PAR : d.phase[f];
+      vues.forEach(function (v, e) {
+        const actif = e === p;
+        v.li.classList.toggle("actif", actif);
+        v.note.classList.toggle("sortie", actif && d.phase[f] === SORTIE);
+        let part = 0, note = "";
+        if (actif) {
+          if (e === DECOR) { part = d.compteur[f] / d.t_corr; note = d.compteur[f] + " pas sur " + d.t_corr + ", " + nomPuits(d.etat[f]); }
+          else if (e === DEPH) { part = d.compteur[f] / N; note = d.compteur[f] + " répliques prêtes sur " + N; }
+          else { part = 1; note = "pas " + d.compteur[f] + " : + " + N + " pas d'horloge par pas de calcul"; }
+          if (d.phase[f] === SORTIE) {
+            const c = d.cycles.find((c) => f <= c.fin && f >= c.parallele);
+            note = "sortie : M = " + c.M + ", K = " + c.K + ", horloge + " + N + " × " + (c.M - 1) + " + " + c.K + " pas";
+          }
         }
-        texte(ctx, note, x0, y0 + 80, { taille: 12.5, couleur: d.phase[f] === SORTIE ? COUL.encre : COUL.encre2 });
-      }
+        style(v.plein, "width", Math.min(part, 1) * 100 + "%");
+        ecrit(v.note, note);
+      });
     }
 
-    // Les trois étapes sont cliquables : un bouton transparent posé sur chacune amène au début de sa
-    // prochaine occurrence (ou de la première, après la dernière).
-    const cadre = el("div", { class: "cadre" });
-    ctx.canvas.parentNode.insertBefore(cadre, ctx.canvas);
-    cadre.appendChild(ctx.canvas);
-    etapes.forEach(function (etape, e) {
-      const nom = etape[0].replace(/^\d+\.\s*/, "").toLowerCase(), y0 = 22 + e * 128;
-      const b = el("button", { type: "button", class: "zone", title: "Aller à la prochaine étape de ce type",
-                               "aria-label": "Aller à la prochaine étape : " + nom }, cadre);
-      b.style.left = (394 / L) * 100 + "%";
-      b.style.top = ((y0 - 16) / H) * 100 + "%";
-      b.style.width = (320 / L) * 100 + "%";
-      b.style.height = (112 / H) * 100 + "%";
-      b.addEventListener("click", function () {
-        acces.aller(function (s) {
-          const f = Math.floor(s);
-          const but = suites.find((q) => q.p === e && q.f0 > f) || suites.find((q) => q.p === e);
-          return but ? but.f0 : s;
-        });
-      });
-    });
-
-    const acces = lecteur(racine, T, 60, function (s) {
+    lecteur(racine, T, 60, function (s) {
       const f = Math.min(Math.floor(s), T - 1), u = Math.min(s - f, 1), ph = d.phase[f];
-      ctx.clearRect(0, 0, L, H);
-      ctx.drawImage(fonds[d.etat[f]], carte.x, carte.y, carte.L, carte.H);
-      for (let e = 0; e < 3; e++) {
-        const m = d.minima[e], haut = e === 1;
-        texte(ctx, nomPuits(e), X(m[0]), Y(m[1] + (haut ? 7 : -9)), { taille: 12.5, couleur: COUL.encre2, alignement: "center" });
-      }
-      ctx.save();
-      ctx.beginPath(); ctx.rect(carte.x, carte.y, carte.L, carte.H); ctx.clip();
+      ctx.clearRect(0, 0, C, C);
+      ctx.drawImage(fonds[d.etat[f]], 0, 0, C, C);
       if (ph !== DECOR) {
         let gagnante = -1;
         ctx.strokeStyle = COUL.papier;
@@ -1368,7 +1364,6 @@
         const q = point(f, d.phase[Math.min(f + 1, T - 1)] === DECOR ? u : 0, 0);
         pastille(ctx, q[0], q[1]);
       }
-      ctx.restore();
       panneau(f);
       barres(f);
       return "Pas de calcul " + milliers(d.mural[f]) + " sur " + milliers(d.mural[T - 1]) + ". Temps simulé : " +
