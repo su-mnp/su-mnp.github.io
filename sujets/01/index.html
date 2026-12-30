@@ -16137,10 +16137,86 @@
     }, depart("is"));
   }
 
+  // 7. Splitting multiniveau adaptatif ----------------------------------------------------------
+  // Une trame par itération : première moitié, la réplique éliminée ; seconde moitié, sa remplaçante.
+  function splitting(racine, d) {
+    const L = 720, H = 480, NI = d.iterations.length, XMAX = 250, YMIN = -4, YMAX = 66;
+    const g = { x: 44, y: 28, L: 664, H: 270 }, gb = { x: 60, y: 352, L: 648, H: 92 };
+    const ctx = toile(racine, L, H, "Animation : les trajectoires de la réserve d'un assureur, poussées niveau après niveau vers la ruine.");
+    legende(racine, [
+      [SYMB.trait(COUL.enkf), "les " + d.N + " répliques"],
+      [SYMB.trait(COUL.pf), "réplique éliminée"],
+      [SYMB.trait(COUL.encre), "sa remplaçante"],
+      [SYMB.trait(COUL.encre2, true), "niveau"],
+    ]);
+    const brut = octets(d.valeurs), val = [];
+    let q = 0;
+    const morceaux = d.longueurs.map((n) => {
+      const a = [];
+      for (let i = 0; i < n; i++, q++) { let v = brut[2 * q] | (brut[2 * q + 1] << 8); if (v >= 32768) v -= 65536; a.push(v / 100); }
+      return a;
+    });
+    // Trajectoires présentes avant chaque itération.
+    const etats = [morceaux.slice(0, d.N)];
+    let m = d.N;
+    for (const it of d.iterations) {
+      const avant = etats[etats.length - 1], apres = avant.slice();
+      for (const [place, parent, k] of it.r) apres[place] = avant[parent].slice(0, k + 1).concat(morceaux[m++]);
+      etats.push(apres);
+    }
+    const est = [1].concat(d.iterations.map((it) => it.est)), exacte = est.map(() => d.exacte);
+    const X = (i) => g.x + (i / XMAX) * g.L, Y = (r) => g.y + ((YMAX - r) / (YMAX - YMIN)) * g.H;
+    function chemin(r, n, couleur, larg, alpha, i0) {
+      ctx.strokeStyle = couleur; ctx.lineWidth = larg; ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      for (let i = i0 || 0; i < Math.min(n, XMAX + 2); i++) if (i > (i0 || 0)) ctx.lineTo(X(i), Y(r[i])); else ctx.moveTo(X(i), Y(r[i]));
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    const sci = (p) => { const e = Math.floor(Math.log10(p)); return p >= 0.01 ? fr(p, p >= 0.0995 ? 2 : 3) : fr(p * 1000, 1) + " × 10\u207b\u00b3"; };
+
+    lecteur(racine, NI + 1, 2.4, function (s) {
+      const f = Math.min(Math.floor(s), NI), u = s - f, it = d.iterations[f], reps = etats[f];
+      const morts = it ? it.r.map((r) => r[0]) : [];
+      ctx.clearRect(0, 0, L, H);
+      texte(ctx, "Réserve de l'assureur", g.x, g.y - 10, { taille: 13 });
+      for (const v of [0, d.u, 60]) {
+        ctx.strokeStyle = v ? COUL.filet : COUL.encre; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(g.x, Y(v)); ctx.lineTo(g.x + g.L, Y(v)); ctx.stroke();
+        texte(ctx, String(v), g.x - 7, Y(v), { taille: 12, couleur: COUL.encre2, alignement: "right", base: "middle" });
+      }
+      texte(ctx, "ruine", g.x + g.L, Y(0) - 5, { taille: 12, couleur: COUL.encre, alignement: "right" });
+      texte(ctx, "sinistres", g.x + g.L, g.y + g.H + 14, { taille: 12, couleur: COUL.encre2, alignement: "right" });
+      ctx.save();
+      ctx.beginPath(); ctx.rect(g.x, g.y, g.L, g.H); ctx.clip();
+      reps.forEach((r, i) => { if (!morts.includes(i)) chemin(r, r.length, COUL.enkf, 1.1, 0.5); });
+      if (it) {
+        ctx.strokeStyle = COUL.encre2; ctx.lineWidth = 1.2; ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.moveTo(g.x, Y(it.z)); ctx.lineTo(g.x + g.L, Y(it.z)); ctx.stroke(); ctx.setLineDash([]);
+        for (const [place, , k] of it.r) {
+          if (u < 0.5) { chemin(reps[place], reps[place].length, COUL.pf, 2, 1); continue; }
+          const r = etats[f + 1][place], n = k + 1 + (Math.min(r.length, XMAX + 2) - k - 1) * Math.min((u - 0.5) / 0.35, 1);
+          chemin(r, k + 1, COUL.encre, 1.4, 0.45);
+          chemin(r, n, COUL.encre, 1.8, 1, k);
+          if (k <= XMAX) { ctx.fillStyle = COUL.encre; ctx.beginPath(); ctx.arc(X(k), Y(r[k]), 3.5, 0, 2 * Math.PI); ctx.fill(); }
+        }
+      }
+      ctx.restore();
+      bande(ctx, gb, {
+        n: NI + 1, log: true, ymin: 0.001, ymax: 1, curseur: f,
+        graduations: [[0.001, "0,001"], [0.01, "0,01"], [0.1, "0,1"], [1, "1"]],
+        series: [{ v: exacte, couleur: COUL.encre2, tirets: true }, { v: est, couleur: COUL.enkf }],
+        titre: "Estimation de la probabilité (en tirets : probabilité de ruine exacte)", abscisse: "itérations",
+      });
+      if (!it) return "Fin : toutes les répliques atteignent la ruine. Estimation " + sci(d.estimation) + ", valeur exacte " + sci(d.exacte) + ".";
+      return "Itération " + (f + 1) + " sur " + NI + " : niveau " + fr(it.z, 1) + ". Probabilité d'aller plus bas, estimée à " + sci(it.est) + ".";
+    }, depart("sp"));
+  }
+
   function installe() {
     const scenes = [["anim-l63", "donnees-l63", lorenz63], ["anim-l96", "donnees-l96", lorenz96],
                     ["anim-sous-marin", "donnees-sous-marin", sousMarin], ["anim-parrep", "donnees-parrep", parrep],
-                    ["anim-dechiffrement", "donnees-dechiffrement", dechiffrement], ["anim-ising", "donnees-ising", ising]];
+                    ["anim-dechiffrement", "donnees-dechiffrement", dechiffrement], ["anim-ising", "donnees-ising", ising], ["anim-splitting", "donnees-splitting", splitting]];
     for (const [id, idDonnees, construit] of scenes) {
       const fig = document.getElementById(id), d = lire(idDonnees);
       if (!fig || !d) continue;

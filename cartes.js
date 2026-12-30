@@ -145,6 +145,34 @@
       } };
     },
 
+    // Splitting multiniveau adaptatif : trajectoires de la réserve, poussées vers la ruine (en bas).
+    splitting(d) {
+      const brut = octets(d.valeurs), PAR_S = 8, NI = d.iterations.length, fin = NI / PAR_S;
+      let q = 0, m = d.N;
+      const morceaux = d.longueurs.map((n) => Array.from(brut.subarray(q, (q += n)), (o) => o / 4 - 6));
+      const etats = [morceaux.slice(0, d.N)];
+      for (const it of d.iterations) {
+        const avant = etats[etats.length - 1], apres = avant.slice();
+        for (const [place, parent, k] of it.r) apres[place] = avant[parent].slice(0, k + 1).concat(morceaux[m++]);
+        etats.push(apres);
+      }
+      const X = (i) => (i / (d.XMAX - 1)) * L, Y = (r) => 8 + ((50 - r) / 54) * (H - 16);
+      const trace = (g, r) => { g.beginPath(); r.forEach((v, i) => (i ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v)))); g.stroke(); };
+      return { duree: fin + 2, fixe: 0.6 * fin, dessine(g, t) {
+        const f = Math.min(Math.floor(t * PAR_S), NI), it = d.iterations[f], morts = it ? it.r.map((r) => r[0]) : [];
+        g.fillStyle = "#ffffff"; g.fillRect(0, 0, L, H);
+        g.fillStyle = "#fde6d8"; g.fillRect(0, Y(0), L, H - Y(0));
+        g.lineJoin = "round"; g.strokeStyle = BLEU; g.lineWidth = 1.1; g.globalAlpha = 0.55;
+        etats[f].forEach((r, i) => { if (!morts.includes(i)) trace(g, r); });
+        g.globalAlpha = 1;
+        if (!it) return;
+        g.strokeStyle = "#8a8a8a"; g.lineWidth = 1; g.setLineDash([4, 3]);
+        g.beginPath(); g.moveTo(0, Y(it.z)); g.lineTo(L, Y(it.z)); g.stroke(); g.setLineDash([]);
+        g.strokeStyle = ORANGE; g.lineWidth = 1.9;
+        for (const i of morts) trace(g, etats[f][i]);
+      } };
+    },
+
     // Couplage par le passé : marches couplées (mêmes aléas) sur {0, ..., K}, issues de tous les états au
     // temps -T ; tant qu'elles n'ont pas fusionné au temps 0, on repart de deux fois plus loin.
     couplage() {
