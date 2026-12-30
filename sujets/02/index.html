@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Modèle d’Ising : algorithmes de clusters et transition de phase · Méthodes numériques probabilistes</title>
+  <link rel="icon" type="image/png" href="https://su-mnp.github.io/img/favicon.png">
+  <meta name="description" content="Voie projet du cours de méthodes numériques probabilistes — M2 Mathématiques de la modélisation, Sorbonne Université">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="https://su-mnp.github.io/style.css">
+  <script defer src="https://su-mnp.github.io/verrou.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="https://su-mnp.github.io">
+        <img src="https://su-mnp.github.io/img/logo.svg" alt="">
+        <span>Méthodes numériques probabilistes</span>
+      </a>
+      <button type="button" class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="site-nav">
+        <i class="bi bi-list"></i>
+      </button>
+      <nav id="site-nav">
+        
+        
+        <a href="https://su-mnp.github.io/"><i class="bi bi-house"></i> Accueil</a>
+        
+        
+        <a href="https://su-mnp.github.io/cours/"><i class="bi bi-book"></i> Cours</a>
+        
+        
+        <a href="https://su-mnp.github.io/sujets/" class="active"><i class="bi bi-lightbulb"></i> Sujets</a>
+        
+        
+        <a href="https://su-mnp.github.io/tp/"><i class="bi bi-laptop"></i> TP</a>
+        
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    
+<p class="num">Sujet 2 <span class="ia">Assisté par IA</span></p>
+<h1>Modèle d’Ising : algorithmes de clusters et transition de phase</h1>
+<article class="sujet">
+<p><strong>Contexte.</strong> Près de la température critique, les algorithmes de Metropolis et de Gibbs du cours deviennent très lents : c’est le ralentissement critique. Les algorithmes de Swendsen–Wang et de Wolff retournent d’un coup des amas entiers de spins.</p><p><strong>Travail demandé.</strong> Programmer l’algorithme de Wolff et montrer qu’il laisse la mesure de Gibbs invariante. Le valider par énumération exacte sur une grille <math><mn>4</mn><mo lspace="0.2222222222222222em" rspace="0.2222222222222222em">×</mo><mn>4</mn></math>. On appelle temps d’autocorrélation d’une observable le rapport de sa variance asymptotique à sa variance : c’est le nombre de pas de la chaîne qui valent un tirage indépendant. À la température critique, comparer les temps d’autocorrélation de l’aimantation pour les algorithmes de Metropolis et de Wolff, en fonction de la taille de la grille et à coût égal.</p><p><strong>Pour aller plus loin.</strong> Exposant dynamique, avec son incertitude ; localisation de la température critique par le cumulant de Binder, à comparer à la valeur exacte d’Onsager ; algorithme de Swendsen–Wang.</p>
+
+<h2>Lectures</h2>
+<div class="lectures">
+<ol><li>C. M. Fortuin et P. W. Kasteleyn. On the random-cluster model: I. Introduction and relation to other models. <em>Physica</em>, <strong>57</strong>(4):536–564, 1972.</li><li>R. H. Swendsen et J.-S. Wang. Nonuniversal critical dynamics in Monte Carlo simulations. <em>Physical Review Letters</em>, <strong>58</strong>(2):86–88, 1987. <span class="cit">(3 443 citations)</span></li><li>U. Wolff. Collective Monte Carlo updating for spin systems. <em>Physical Review Letters</em>, <strong>62</strong>(4):361–364, 1989. <span class="cit">(2 855 citations)</span></li></ol>
+
+</div>
+</article>
+
+<nav class="pager">
+  <a href="https://su-mnp.github.io/sujets/01/">← 1. Déchiffrer un message codé par MCMC</a>
+  <a href="https://su-mnp.github.io/sujets/03/">3. Échantillonnage exact : le couplage par le passé →</a>
+</nav>
+<p class="retour"><a href="https://su-mnp.github.io/sujets">↑ Tous les sujets</a></p>
+
+  </main>
+<script>
+// Barre de navigation : masquée quand on fait défiler vers le bas, réaffichée dès qu'on remonte.
+(function () {
+  var header = document.querySelector(".site-header");
+  if (!header) return;
+  var last = window.scrollY, ticking = false;
+  function update() {
+    var y = window.scrollY, delta = y - last;
+    if (y <= header.offsetHeight) header.classList.remove("is-hidden");
+    else if (delta > 6 && !header.contains(document.activeElement) && !header.classList.contains("nav-open")) header.classList.add("is-hidden");
+    else if (delta < -6) header.classList.remove("is-hidden");
+    if (Math.abs(delta) > 6 || y <= header.offsetHeight) last = y;
+    ticking = false;
+  }
+  window.addEventListener("scroll", function () {
+    if (!ticking) { ticking = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  header.addEventListener("focusin", function () { header.classList.remove("is-hidden"); });
+  // Menu « hamburger » (petits écrans)
+  var toggle = header.querySelector(".nav-toggle");
+  function setOpen(open) {
+    header.classList.toggle("nav-open", open);
+    toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    toggle.firstElementChild.className = open ? "bi bi-x-lg" : "bi bi-list";
+  }
+  toggle.addEventListener("click", function () { setOpen(!header.classList.contains("nav-open")); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && header.classList.contains("nav-open")) { setOpen(false); toggle.focus(); }
+  });
+  document.addEventListener("click", function (e) {
+    if (header.classList.contains("nav-open") && !header.contains(e.target)) setOpen(false);
+  });
+})();
+</script>
+</body>
+</html>

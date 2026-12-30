@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Méthodes numériques probabilistes</title>
+  <link rel="icon" type="image/png" href="https://su-mnp.github.io/img/favicon.png">
+  <meta name="description" content="Voie projet du cours de méthodes numériques probabilistes — M2 Mathématiques de la modélisation, Sorbonne Université">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="https://su-mnp.github.io/style.css">
+  <script defer src="https://su-mnp.github.io/verrou.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="https://su-mnp.github.io">
+        <img src="https://su-mnp.github.io/img/logo.svg" alt="">
+        <span>Méthodes numériques probabilistes</span>
+      </a>
+      <button type="button" class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="site-nav">
+        <i class="bi bi-list"></i>
+      </button>
+      <nav id="site-nav">
+        
+        
+        <a href="https://su-mnp.github.io/" class="active"><i class="bi bi-house"></i> Accueil</a>
+        
+        
+        <a href="https://su-mnp.github.io/cours/"><i class="bi bi-book"></i> Cours</a>
+        
+        
+        <a href="https://su-mnp.github.io/sujets/"><i class="bi bi-lightbulb"></i> Sujets</a>
+        
+        
+        <a href="https://su-mnp.github.io/tp/"><i class="bi bi-laptop"></i> TP</a>
+        
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    
+<section class="hero">
+  <div class="hero-text">
+    <h1>Méthodes numériques probabilistes</h1>
+    <p class="subtitle">Voie projet · M2 Mathématiques de la modélisation</p>
+    <p class="school">Sorbonne Université · janvier 2027</p>
+  </div>
+  <canvas class="hero-bump" id="hero-logo-anim" role="img" style="aspect-ratio: 1.4" aria-label="Une chaîne de Metropolis explore un paysage d'énergie à trois puits : les points visités dessinent peu à peu sa loi invariante"></canvas>
+</section>
+<script>
+/* (JavaScript pur, inclus dans templates/index.html ; extension .html pour que Zola le charge comme gabarit) */
+/* Animation du bandeau : « une chaîne de Metropolis dessine sa loi invariante ».
+ *
+ * Une marche de Metropolis à propositions gaussiennes explore le paysage d'énergie à trois puits
+ * du sujet sur les répliques parallèles, à température assez haute pour qu'elle change de puits.
+ * On affiche les n premiers points visités, n croissant géométriquement de N_MIN à N_MAX : d'abord
+ * une trajectoire que l'on suit pas à pas, puis un nuage qui dessine la loi de Boltzmann.
+ *
+ * Usage : metropolisLogo(canvas, { loop: false }) ; renvoie { replay(), setLoop(bool) }.
+ * Fond transparent, mêmes couleurs que les bandeaux des autres cours.
+ */
+(function (global) {
+  'use strict';
+
+  var XMIN = -2.35, XMAX = 2.35, YMIN = -1.45, YMAX = 2.25;
+  var BETA = 1.15, PAS = 0.32, N_MIN = 12, N_MAX = 7000, TRAINE = 70;
+  function V(x, y) {
+    return 3 * Math.exp(-x * x - (y - 1 / 3) * (y - 1 / 3)) - 3 * Math.exp(-x * x - (y - 5 / 3) * (y - 5 / 3))
+      - 5 * Math.exp(-(x - 1) * (x - 1) - y * y) - 5 * Math.exp(-(x + 1) * (x + 1) - y * y)
+      + 0.2 * Math.pow(x, 4) + 0.2 * Math.pow(y - 1 / 3, 4);
+  }
+
+  // Générateur à graine (mulberry32) et Box-Muller : la même trajectoire à chaque visite
+  var seed = 1953;
+  function rand() {
+    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  }
+  var PX = [], PY = [], PV = [], x = -1, y = 0, v = V(x, y), VMIN = v, VMAX = v;
+  for (var n = 0; n < N_MAX; n++) {
+    var r = PAS * Math.sqrt(-2 * Math.log(1 - rand())), a = 2 * Math.PI * rand();
+    var xn = x + r * Math.cos(a), yn = y + r * Math.sin(a), vn = V(xn, yn);
+    if (xn > XMIN && xn < XMAX && yn > YMIN && yn < YMAX && rand() < Math.exp(-BETA * (vn - v))) { x = xn; y = yn; v = vn; }
+    PX.push(x); PY.push(y); PV.push(v);
+    VMIN = Math.min(VMIN, v); VMAX = Math.max(VMAX, v);
+  }
+
+  var STOPS = [[0, [255, 226, 122]], [0.45, [190, 240, 235]], [1, [76, 201, 240]]];   // bas du puits : jaune
+  function color(t, alpha) {
+    t = Math.max(0, Math.min(1, t));
+    for (var q = 1; q < STOPS.length; q++) if (t <= STOPS[q][0]) {
+      var c0 = STOPS[q - 1], c1 = STOPS[q], w = (t - c0[0]) / (c1[0] - c0[0]);
+      var c = [0, 1, 2].map(function (k) { return Math.round(c0[1][k] + (c1[1][k] - c0[1][k]) * w); });
+      return 'rgba(' + c.join(',') + ',' + alpha + ')';
+    }
+  }
+  var COUL = PV.map(function (w) { return color((w - VMIN) / (0.75 * (VMAX - VMIN)), 0.8); });
+
+  // Chronologie (secondes)
+  var T_GROW = 10, T_HOLD = 3, T_END = T_GROW;
+
+  function metropolisLogo(canvas, opts) {
+    opts = opts || {};
+    var ctx = canvas.getContext('2d'), start = null, raf = null, lastT = 0;
+    var reduce = global.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function draw(T) {
+      lastT = T;
+      var rect = canvas.getBoundingClientRect(), dpr = global.devicePixelRatio || 1;
+      var W = Math.round(rect.width * dpr), H = Math.round(rect.height * dpr);
+      if (!W || !H) return;
+      if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      var X = function (u) { return (u - XMIN) / (XMAX - XMIN) * W; };
+      var Y = function (u) { return H - (u - YMIN) / (YMAX - YMIN) * H; };
+      var lw = Math.max(1, W / 380);
+
+      var s = Math.max(0, Math.min(1, T / T_GROW));
+      var nf = N_MIN * Math.pow(N_MAX / N_MIN, s), nb = Math.min(N_MAX, Math.floor(nf));
+
+      // points visités : le bas des puits en jaune, les cols en bleu clair
+      var rp = lw * 1.15;
+      for (var i = 0; i < nb; i++) {
+        ctx.fillStyle = COUL[i];
+        ctx.fillRect(X(PX[i]) - rp, Y(PY[i]) - rp, 2 * rp, 2 * rp);
+      }
+      // traîne des derniers pas, puis la position courante
+      if (s < 1) {
+        var d = Math.max(0, nb - TRAINE);
+        ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.lineWidth = lw * 1.2;
+        for (var j = d + 1; j < nb; j++) {
+          ctx.strokeStyle = 'rgba(255,255,255,' + (0.85 * (j - d) / (nb - d)).toFixed(3) + ')';
+          ctx.beginPath(); ctx.moveTo(X(PX[j - 1]), Y(PY[j - 1])); ctx.lineTo(X(PX[j]), Y(PY[j])); ctx.stroke();
+        }
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = 'rgba(0,0,0,0.3)'; ctx.shadowBlur = 5 * dpr;
+        ctx.beginPath(); ctx.arc(X(PX[nb - 1]), Y(PY[nb - 1]), lw * 3.2, 0, 2 * Math.PI); ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+    }
+
+    function frame(now) {
+      if (start === null) start = now;
+      var T = (now - start) / 1000;
+      if (opts.loop && T > T_END + T_HOLD) { start = now; T = 0; }
+      draw(Math.min(T, T_END));
+      raf = (opts.loop || T < T_END) ? requestAnimationFrame(frame) : null;
+    }
+    function replay() {
+      if (raf) cancelAnimationFrame(raf);
+      start = null;
+      if (reduce) { draw(T_END); return; }
+      raf = requestAnimationFrame(frame);
+    }
+    global.addEventListener('resize', function () { if (!raf) draw(lastT); });
+    replay();
+    return { replay: replay, duration: T_END,
+             drawAt: function (T) { if (raf) cancelAnimationFrame(raf); raf = null; draw(T); },
+             setLoop: function (v) { opts.loop = v; replay(); } };
+  }
+
+  global.metropolisLogo = metropolisLogo;
+})(window);
+
+var logo = metropolisLogo(document.getElementById('hero-logo-anim'));
+if (location.hash === '#fin') logo.drawAt(logo.duration);   // image finale, pour une capture d'écran
+</script>
+
+
+<p>La voie projet remplace la seconde partie du cours de méthodes numériques probabilistes :
+en binôme, on approfondit un sujet, on lit les articles qui s’y rapportent et l’on programme leurs algorithmes.</p>
+<ul>
+<li><a href="https://su-mnp.github.io/sujets/">Liste des sujets</a>, chacun avec sa fiche et ses lectures</li>
+<li><a href="https://su-mnp.github.io/docs/voie-projet.pdf"><i class="bi bi-file-earmark-pdf"></i> Instructions au format PDF</a></li>
+<li><a href="https://su-mnp.github.io/tp/">Notebook de la première séance</a></li>
+<li><a href="https://su-mnp.github.io/cours/">Polycopié du cours</a> de Julien Reygner <i class="bi bi-lock-fill" title="Protégé par mot de passe"></i></li>
+</ul>
+
+
+
+
+<section class="tlh" id="tlh" aria-labelledby="tlh-title">
+  <div class="tlh-head">
+    <h3 id="tlh-title">Calendrier</h3>
+    <p class="tlh-status" id="tlh-status"></p>
+  </div>
+  <ol class="tlh-track">
+    
+    
+    <li class="tlh-stop tlh-session" data-date="2027-01-05">
+      <button type="button" class="tlh-btn" aria-controls="tlh-info-1"
+        aria-label="Séance 1 : TP : prise en main des outils et méthodes du cours, 5 janvier">
+        <span class="tlh-flag" aria-hidden="true"></span>
+        <span class="tlh-dot" aria-hidden="true"></span>
+        <span class="tlh-date" aria-hidden="true"><b>5</b> janv.</span>
+      </button>
+    </li>
+    
+    
+    <li class="tlh-stop tlh-session" data-date="2027-01-12">
+      <button type="button" class="tlh-btn" aria-controls="tlh-info-2"
+        aria-label="Séance 2 : Revue de la littérature sur le sujet choisi, 12 janvier">
+        <span class="tlh-flag" aria-hidden="true"></span>
+        <span class="tlh-dot" aria-hidden="true"></span>
+        <span class="tlh-date" aria-hidden="true"><b>12</b> janv.</span>
+      </button>
+    </li>
+    
+    
+    <li class="tlh-stop tlh-session" data-date="2027-01-19">
+      <button type="button" class="tlh-btn" aria-controls="tlh-info-3"
+        aria-label="Séance 3 : Travail sur le projet, 19 janvier">
+        <span class="tlh-flag" aria-hidden="true"></span>
+        <span class="tlh-dot" aria-hidden="true"></span>
+        <span class="tlh-date" aria-hidden="true"><b>19</b> janv.</span>
+      </button>
+    </li>
+    
+    
+    <li class="tlh-stop tlh-session" data-date="2027-01-26">
+      <button type="button" class="tlh-btn" aria-controls="tlh-info-4"
+        aria-label="Séance 4 : Travail sur le projet, 26 janvier">
+        <span class="tlh-flag" aria-hidden="true"></span>
+        <span class="tlh-dot" aria-hidden="true"></span>
+        <span class="tlh-date" aria-hidden="true"><b>26</b> janv.</span>
+      </button>
+    </li>
+    
+    
+    <li class="tlh-stop tlh-exam" data-date="2027-02-02" data-extra="1">
+      <button type="button" class="tlh-btn" aria-controls="tlh-info-5"
+        aria-label="Soutenance : Soutenances, 2 février">
+        <span class="tlh-flag" aria-hidden="true"></span>
+        <span class="tlh-dot" aria-hidden="true"></span>
+        <span class="tlh-date" aria-hidden="true"><b>2</b> févr.</span>
+      </button>
+    </li>
+    
+  </ol>
+  <div class="tlh-infos" aria-live="polite">
+    
+    
+    <div class="tlh-info tlh-session" id="tlh-info-1">
+      <p class="tlh-kicker">
+        Séance 1
+        · 5 janvier · 9:00–12:00
+        <span class="tlh-badge"></span>
+      </p>
+      <p class="tlh-title"><a href="https://su-mnp.github.io/tp">TP : prise en main des outils et méthodes du cours</a></p>
+      <p class="tlh-topics">À la fin de la séance, chaque binôme choisit son sujet.</p>
+    </div>
+    
+    
+    <div class="tlh-info tlh-session" id="tlh-info-2">
+      <p class="tlh-kicker">
+        Séance 2
+        · 12 janvier · 9:00–12:00
+        <span class="tlh-badge"></span>
+      </p>
+      <p class="tlh-title">Revue de la littérature sur le sujet choisi</p>
+      <p class="tlh-topics">Le sujet est choisi au plus tard en début de séance.</p>
+    </div>
+    
+    
+    <div class="tlh-info tlh-session" id="tlh-info-3">
+      <p class="tlh-kicker">
+        Séance 3
+        · 19 janvier · 9:00–12:00
+        <span class="tlh-badge"></span>
+      </p>
+      <p class="tlh-title">Travail sur le projet</p>
+      <p class="tlh-topics">Remise du résumé d&#39;un article scientifique en début de séance.</p>
+    </div>
+    
+    
+    <div class="tlh-info tlh-session" id="tlh-info-4">
+      <p class="tlh-kicker">
+        Séance 4
+        · 26 janvier · 9:00–12:00
+        <span class="tlh-badge"></span>
+      </p>
+      <p class="tlh-title">Travail sur le projet</p>
+      <p class="tlh-topics">Point d&#39;avancement en début de séance.</p>
+    </div>
+    
+    
+    <div class="tlh-info tlh-exam" id="tlh-info-5">
+      <p class="tlh-kicker">
+        Soutenance
+        · 2 février · 9:00–12:00
+        <span class="tlh-badge"></span>
+      </p>
+      <p class="tlh-title">Soutenances</p>
+      <p class="tlh-topics">Vingt minutes de présentation par binôme, puis dix minutes de questions.</p>
+    </div>
+    
+  </div>
+</section>
+<script>
+(function () {
+  var root = document.getElementById("tlh");
+  var stops = Array.prototype.slice.call(root.querySelectorAll(".tlh-stop"));
+  var infos = Array.prototype.slice.call(root.querySelectorAll(".tlh-info"));
+  if (!stops.length) return;
+  root.classList.add("js");
+  var now = new Date();
+  var today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  function day(el) { var p = el.dataset.date.split("-"); return new Date(+p[0], p[1] - 1, +p[2]).getTime(); }
+
+  // past items, and the current (today) or next one
+  var current = -1;
+  stops.forEach(function (el, i) {
+    if (day(el) < today) el.classList.add("is-past");
+    else if (current < 0) current = i;
+    // long breaks (holidays) are drawn as a dashed segment
+    if (i > 0 && day(el) - day(stops[i - 1]) > 10 * 864e5) el.classList.add("after-gap");
+  });
+  var sessions = stops.filter(function (el) { return el.classList.contains("tlh-session") && !el.dataset.extra; });
+  var done = sessions.filter(function (el) { return el.classList.contains("is-past"); }).length;
+  var status = document.getElementById("tlh-status");
+  if (current >= 0) {
+    var isToday = day(stops[current]) === today;
+    var label = isToday ? "Aujourd'hui" : "À venir";
+    stops[current].classList.add(isToday ? "is-today" : "is-next");
+    stops[current].querySelector(".tlh-flag").textContent = label;
+    infos[current].querySelector(".tlh-badge").textContent = label;
+    status.textContent = done + (done > 1 ? " séances effectuées" : " séance effectuée") + " sur " + sessions.length;
+  } else {
+    status.textContent = "Le module est terminé. Merci !";
+  }
+
+  // details: the pinned item (by default the current one), or the one hovered or focused
+  var pinned = current >= 0 ? current : stops.length - 1;
+  function show(i) {
+    infos.forEach(function (el, j) { el.classList.toggle("is-shown", j === i); });
+    stops.forEach(function (el, j) {
+      el.classList.toggle("is-shown", j === i);
+      el.querySelector(".tlh-btn").setAttribute("aria-expanded", j === i ? "true" : "false");
+    });
+  }
+  stops.forEach(function (el, i) {
+    var b = el.querySelector(".tlh-btn");
+    b.addEventListener("mouseenter", function () { show(i); });
+    b.addEventListener("focus", function () { show(i); });
+    b.addEventListener("click", function () { pinned = i; show(i); });
+  });
+  root.querySelector(".tlh-track").addEventListener("mouseleave", function () { show(pinned); });
+  root.addEventListener("focusout", function (e) { if (!root.contains(e.relatedTarget)) show(pinned); });
+  show(pinned);
+})();
+</script>
+
+
+
+
+<div class="instructions">
+<h2>Objectifs pédagogiques</h2><p>Les objectifs pédagogiques de la voie projet sont les suivants :</p><ul><li><p>Comprendre de manière approfondie un sujet lié aux méthodes numériques probabilistes, en lisant la littérature scientifique associée et en mettant en œuvre les algorithmes décrits dans les articles.</p></li><li><p>Synthétiser un article scientifique, en rédigeant un résumé clair et concis.</p></li><li><p>Enseigner une méthode numérique aux autres élèves, par un exposé oral illustré d’exemples.</p></li><li><p>Présenter des résultats numériques de manière claire et pédagogique, en se servant de visualisations et de graphiques pertinents.</p></li></ul>
+<h2>Calendrier et programme</h2><p>Toutes les séances ont lieu le mardi de <strong>9h</strong> à <strong>12h</strong>.</p><ul><li><p><strong>Mardi 05/01.</strong> Séance de TP, avec prise en main des outils et mise en œuvre de méthodes vues pendant les quatre premières séances du cours. À la fin de la séance, chaque binôme choisit son sujet.</p></li><li><p><strong>Mardi 12/01</strong>. Revue de la littérature sur le sujet choisi. Avant la séance, chaque binôme identifie un article scientifique à étudier en profondeur sur le sujet choisi. Un résumé de trois pages de cet article est à remettre au début de la séance suivante.</p></li><li><p><strong>Mardis 19/01, 26/01</strong>. Séances de travail sur le projet, en binôme, avec un point d’avancement au début de chaque séance.</p></li><li><p><strong>Mardi 2 février.</strong> <span class="vert">Soutenance</span> (voir ci-dessous): chaque binôme présente son projet devant les autres élèves.</p></li></ul>
+<h2>Modalités d’évaluation</h2><ul><li><p>Pour le <strong>mardi 19/01</strong>, en début de séance. <span class="vert">Remise d’un résumé d’un article scientifique</span> sur le sujet choisi, sous forme d’un document PDF ou HTML de trois pages maximum.</p></li><li><p><strong>Mardi 2 février.</strong> <span class="vert">Soutenance</span>: chaque binôme présente son projet devant les autres élèves. Chaque présentation devra durer environ 20 minutes, et sera suivie de 10 minutes de questions. Le but de la soutenance est d’expliquer le projet de la manière la plus claire possible.</p></li></ul><p>La note finale, sur 20, se décompose ainsi :</p><table><thead><tr><th><strong>Élément</strong></th><th><strong>Date</strong></th><th><strong>Note</strong></th></tr></thead><tbody><tr><td>Participation en petite classe</td><td>séances du 05/01 au 26/01</td><td><span class="afaire">2</span> points</td></tr><tr><td>Résumé d’un article scientifique</td><td>à remettre le 19/01</td><td><span class="afaire">6</span> points</td></tr><tr><td>Soutenance</td><td>02/02</td><td><span class="afaire">12</span> points</td></tr><tr><td><strong>Total</strong></td><td></td><td><strong>20 points</strong></td></tr></tbody></table>
+<h2>Choix du sujet</h2><p>Une liste de sujets est proposée ci-dessous. Chaque binôme peut soit choisir un sujet parmi cette liste, soit proposer un sujet différent, à condition que le sujet soit validé par l’enseignant. Le sujet du projet devra être choisi au plus tard au début de la séance du <strong>mardi 12 janvier</strong>.</p>
+<h2>Utilisation de l’IA</h2><p>L’utilisation d’outils IA est autorisée pour ce cours, sous réserve de respecter les règles suivantes :</p><ul><li><p>Toute utilisation d’IA doit être clairement indiquée. Si l’IA a été utilisée pour le résumé d’un article scientifique, un paragraphe détaillant le modèle utilisé et la manière dont il a été utilisée doit être inclus dans le résumé.</p></li><li><p>Par souci d’équité entre les binômes, seuls les modèles gratuits pour tous pourront être utilisés, par exemple ceux qui sont disponibles via opencode. Voir <a href="https://opencode.ai/">https://opencode.ai/</a> pour plus d’informations.</p></li></ul>
+
+</div>
+
+
+
+  </main>
+<script>
+// Barre de navigation : masquée quand on fait défiler vers le bas, réaffichée dès qu'on remonte.
+(function () {
+  var header = document.querySelector(".site-header");
+  if (!header) return;
+  var last = window.scrollY, ticking = false;
+  function update() {
+    var y = window.scrollY, delta = y - last;
+    if (y <= header.offsetHeight) header.classList.remove("is-hidden");
+    else if (delta > 6 && !header.contains(document.activeElement) && !header.classList.contains("nav-open")) header.classList.add("is-hidden");
+    else if (delta < -6) header.classList.remove("is-hidden");
+    if (Math.abs(delta) > 6 || y <= header.offsetHeight) last = y;
+    ticking = false;
+  }
+  window.addEventListener("scroll", function () {
+    if (!ticking) { ticking = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  header.addEventListener("focusin", function () { header.classList.remove("is-hidden"); });
+  // Menu « hamburger » (petits écrans)
+  var toggle = header.querySelector(".nav-toggle");
+  function setOpen(open) {
+    header.classList.toggle("nav-open", open);
+    toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    toggle.firstElementChild.className = open ? "bi bi-x-lg" : "bi bi-list";
+  }
+  toggle.addEventListener("click", function () { setOpen(!header.classList.contains("nav-open")); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && header.classList.contains("nav-open")) { setOpen(false); toggle.focus(); }
+  });
+  document.addEventListener("click", function (e) {
+    if (header.classList.contains("nav-open") && !header.contains(e.target)) setOpen(false);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Déchiffrer un message codé par MCMC · Méthodes numériques probabilistes</title>
+  <link rel="icon" type="image/png" href="https://su-mnp.github.io/img/favicon.png">
+  <meta name="description" content="Voie projet du cours de méthodes numériques probabilistes — M2 Mathématiques de la modélisation, Sorbonne Université">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="https://su-mnp.github.io/style.css">
+  <script defer src="https://su-mnp.github.io/verrou.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="https://su-mnp.github.io">
+        <img src="https://su-mnp.github.io/img/logo.svg" alt="">
+        <span>Méthodes numériques probabilistes</span>
+      </a>
+      <button type="button" class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="site-nav">
+        <i class="bi bi-list"></i>
+      </button>
+      <nav id="site-nav">
+        
+        
+        <a href="https://su-mnp.github.io/"><i class="bi bi-house"></i> Accueil</a>
+        
+        
+        <a href="https://su-mnp.github.io/cours/"><i class="bi bi-book"></i> Cours</a>
+        
+        
+        <a href="https://su-mnp.github.io/sujets/" class="active"><i class="bi bi-lightbulb"></i> Sujets</a>
+        
+        
+        <a href="https://su-mnp.github.io/tp/"><i class="bi bi-laptop"></i> TP</a>
+        
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    
+<p class="num">Sujet 1 <span class="ia">Assisté par IA</span></p>
+<h1>Déchiffrer un message codé par MCMC</h1>
+<article class="sujet">
+<p><strong>Contexte.</strong> Un message a été codé par substitution : chaque lettre est remplacée par une autre, selon une permutation inconnue de l’alphabet. À partir d’un long texte de référence, on estime les fréquences des paires de lettres consécutives, et l’on associe à toute clé de déchiffrement la vraisemblance du texte qu’elle produit. On échantillonne cette loi sur les permutations par l’algorithme de Metropolis, en proposant d’échanger deux lettres (Diaconis, 2009).</p><p><strong>Travail demandé.</strong> Programmer la méthode et déchiffrer un message. Valider l’échantillonneur sur un alphabet réduit, où l’on peut énumérer toutes les clés. Étudier le taux de succès en fonction de la longueur du message et de la température. Quand l’algorithme échoue, distinguer deux cas : la clé trouvée est moins vraisemblable que la vraie, ou elle l’est davantage.</p><p><strong>Pour aller plus loin.</strong> Redémarrages, recuit simulé et tempering parallèle, à coût égal ; modèle de trigrammes ; incertitude a posteriori sur chaque lettre.</p>
+
+<h2>Lectures</h2>
+<div class="lectures">
+<ol><li>N. Metropolis, A. W. Rosenbluth, M. N. Rosenbluth, A. H. Teller et E. Teller. Equation of state calculations by fast computing machines. <em>The Journal of Chemical Physics</em>, <strong>21</strong>(6):1087–1092, 1953. <span class="cit">(47 352 citations)</span></li><li>S. Kirkpatrick, C. D. Gelatt et M. P. Vecchi. Optimization by simulated annealing. <em>Science</em>, <strong>220</strong>(4598):671–680, 1983. <span class="cit">(54 651 citations)</span></li><li>P. Diaconis. The Markov chain Monte Carlo revolution. <em>Bulletin of the American Mathematical Society</em>, <strong>46</strong>(2):179–205, 2009. <span class="cit">(393 citations)</span></li></ol>
+
+</div>
+</article>
+
+<nav class="pager">
+  <span></span>
+  <a href="https://su-mnp.github.io/sujets/02/">2. Modèle d’Ising : algorithmes de clusters et transition de phase →</a>
+</nav>
+<p class="retour"><a href="https://su-mnp.github.io/sujets">↑ Tous les sujets</a></p>
+
+  </main>
+<script>
+// Barre de navigation : masquée quand on fait défiler vers le bas, réaffichée dès qu'on remonte.
+(function () {
+  var header = document.querySelector(".site-header");
+  if (!header) return;
+  var last = window.scrollY, ticking = false;
+  function update() {
+    var y = window.scrollY, delta = y - last;
+    if (y <= header.offsetHeight) header.classList.remove("is-hidden");
+    else if (delta > 6 && !header.contains(document.activeElement) && !header.classList.contains("nav-open")) header.classList.add("is-hidden");
+    else if (delta < -6) header.classList.remove("is-hidden");
+    if (Math.abs(delta) > 6 || y <= header.offsetHeight) last = y;
+    ticking = false;
+  }
+  window.addEventListener("scroll", function () {
+    if (!ticking) { ticking = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  header.addEventListener("focusin", function () { header.classList.remove("is-hidden"); });
+  // Menu « hamburger » (petits écrans)
+  var toggle = header.querySelector(".nav-toggle");
+  function setOpen(open) {
+    header.classList.toggle("nav-open", open);
+    toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    toggle.firstElementChild.className = open ? "bi bi-x-lg" : "bi bi-list";
+  }
+  toggle.addEventListener("click", function () { setOpen(!header.classList.contains("nav-open")); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && header.classList.contains("nav-open")) { setOpen(false); toggle.focus(); }
+  });
+  document.addEventListener("click", function (e) {
+    if (header.classList.contains("nav-open") && !header.contains(e.target)) setOpen(false);
+  });
+})();
+</script>
+</body>
+</html>

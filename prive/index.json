@@ -1,0 +1,20 @@
+{
+  "documents": [
+    {
+      "titre": "Polycopié du cours",
+      "note": "Julien Reygner",
+      "nom": "polycopie.pdf",
+      "type": "application/pdf",
+      "taille": "",
+      "enc": ""
+    },
+    {
+      "titre": "Programme des séances de cours",
+      "note": "Julien Reygner, en anglais",
+      "nom": "programme-des-seances.pdf",
+      "type": "application/pdf",
+      "taille": "",
+      "enc": ""
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dynamique moléculaire : coefficients de transport · Méthodes numériques probabilistes</title>
+  <link rel="icon" type="image/png" href="https://su-mnp.github.io/img/favicon.png">
+  <meta name="description" content="Voie projet du cours de méthodes numériques probabilistes — M2 Mathématiques de la modélisation, Sorbonne Université">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="https://su-mnp.github.io/style.css">
+  <script defer src="https://su-mnp.github.io/verrou.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="https://su-mnp.github.io">
+        <img src="https://su-mnp.github.io/img/logo.svg" alt="">
+        <span>Méthodes numériques probabilistes</span>
+      </a>
+      <button type="button" class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="site-nav">
+        <i class="bi bi-list"></i>
+      </button>
+      <nav id="site-nav">
+        
+        
+        <a href="https://su-mnp.github.io/"><i class="bi bi-house"></i> Accueil</a>
+        
+        
+        <a href="https://su-mnp.github.io/cours/"><i class="bi bi-book"></i> Cours</a>
+        
+        
+        <a href="https://su-mnp.github.io/sujets/" class="active"><i class="bi bi-lightbulb"></i> Sujets</a>
+        
+        
+        <a href="https://su-mnp.github.io/tp/"><i class="bi bi-laptop"></i> TP</a>
+        
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    
+<p class="num">Sujet 12 <span class="ia">Assisté par IA</span></p>
+<h1>Dynamique moléculaire : coefficients de transport</h1>
+<article class="sujet">
+<p><strong>Contexte.</strong> La dynamique moléculaire sert aussi à calculer des coefficients de transport. Une particule dans un potentiel périodique diffuse aux temps longs avec un coefficient <math><mi>𝐷</mi></math>, et dérive sous une petite force <math><mi>𝐹</mi></math> à la vitesse <math><mi>𝜇</mi><mi>𝐹</mi></math>, où <math><mi>𝜇</mi><mo>=</mo><mi>𝛽</mi><mi>𝐷</mi></math>. On les estime par la croissance de la variance (Einstein), par une somme de corrélations (Green–Kubo), ou en dérivant la vitesse par rapport à la force.</p><p><strong>Travail demandé.</strong> Pour une marche de Metropolis sur <math><mi>ℤ</mi></math> dans un potentiel périodique à deux puits inégaux, établir la valeur exacte de <math><mi>𝐷</mi></math>, puis comparer à coût égal les estimateurs d’Einstein, de Green–Kubo et par différences finies (biais, variance, troncature, nombres aléatoires communs). Pour une chaîne à valeurs réelles, dériver la trajectoire elle-même par rapport à <math><mi>𝐹</mi></math>, par différentiation automatique ou à la main, et expliquer pourquoi cet estimateur sans biais en <math><mi>𝐹</mi></math> devient inutilisable à basse température.</p><p><strong>Pour aller plus loin.</strong> Potentiel du plan non séparable ; rapport de vraisemblance ; mode direct ou inverse.</p>
+
+<h2>Lectures</h2>
+<div class="lectures">
+<ol><li>A. Einstein. Über die von der molekularkinetischen Theorie der Wärme geforderte Bewegung von in ruhenden Flüssigkeiten suspendierten Teilchen. <em>Annalen der Physik</em>, <strong>322</strong>(8):549–560, 1905. <span class="cit">(10 992 citations)</span></li><li>R. Kubo. Statistical-mechanical theory of irreversible processes. I. <em>Journal of the Physical Society of Japan</em>, <strong>12</strong>(6):570–586, 1957. <span class="cit">(11 847 citations)</span></li><li>S. Lifson et J. L. Jackson. On the self-diffusion of ions in a polyelectrolyte solution. <em>The Journal of Chemical Physics</em>, <strong>36</strong>(9):2410–2414, 1962. <span class="cit">(393 citations)</span></li><li>P. W. Glynn. Likelihood ratio gradient estimation for stochastic systems. <em>Communications of the ACM</em>, <strong>33</strong>(10):75–84, 1990. <span class="cit">(523 citations)</span></li></ol>
+
+</div>
+</article>
+
+<nav class="pager">
+  <a href="https://su-mnp.github.io/sujets/11/">← 11. Dynamique moléculaire : la méthode des répliques parallèles</a>
+  <a href="https://su-mnp.github.io/sujets/13/">13. Prévoir le temps : le filtre de Kalman d’ensemble →</a>
+</nav>
+<p class="retour"><a href="https://su-mnp.github.io/sujets">↑ Tous les sujets</a></p>
+
+  </main>
+<script>
+// Barre de navigation : masquée quand on fait défiler vers le bas, réaffichée dès qu'on remonte.
+(function () {
+  var header = document.querySelector(".site-header");
+  if (!header) return;
+  var last = window.scrollY, ticking = false;
+  function update() {
+    var y = window.scrollY, delta = y - last;
+    if (y <= header.offsetHeight) header.classList.remove("is-hidden");
+    else if (delta > 6 && !header.contains(document.activeElement) && !header.classList.contains("nav-open")) header.classList.add("is-hidden");
+    else if (delta < -6) header.classList.remove("is-hidden");
+    if (Math.abs(delta) > 6 || y <= header.offsetHeight) last = y;
+    ticking = false;
+  }
+  window.addEventListener("scroll", function () {
+    if (!ticking) { ticking = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  header.addEventListener("focusin", function () { header.classList.remove("is-hidden"); });
+  // Menu « hamburger » (petits écrans)
+  var toggle = header.querySelector(".nav-toggle");
+  function setOpen(open) {
+    header.classList.toggle("nav-open", open);
+    toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    toggle.firstElementChild.className = open ? "bi bi-x-lg" : "bi bi-list";
+  }
+  toggle.addEventListener("click", function () { setOpen(!header.classList.contains("nav-open")); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && header.classList.contains("nav-open")) { setOpen(false); toggle.focus(); }
+  });
+  document.addEventListener("click", function (e) {
+    if (header.classList.contains("nav-open") && !header.contains(e.target)) setOpen(false);
+  });
+})();
+</script>
+</body>
+</html>

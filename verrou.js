@@ -1,0 +1,127 @@
+/* Documents protégés par mot de passe.
+ *
+ * Le site est public ; seuls quelques documents sont chiffrés (AES-256-GCM, par scripts/chiffrer.mjs).
+ * Un lien <a data-verrou="prive/….bin" data-type="application/pdf" data-nom="x.pdf"> demande le mot de
+ * passe, en dérive la clé (PBKDF2-SHA256), déchiffre le fichier dans le navigateur et l'ouvre.
+ * Format d'un fichier chiffré : sel (16 octets) | vecteur d'initialisation (12) | chiffré et étiquette.
+ * Le sel est le même pour tous les documents : la clé, gardée pour la session (ou sur l'appareil si la
+ * case est cochée), les ouvre tous. Un mot de passe faux se reconnaît à l'échec du déchiffrement.
+ */
+(function (global) {
+  "use strict";
+  var ITERATIONS = 600000, STOCK = "verrou-cle";
+
+  function cle(motDePasse, sel) {            // -> ArrayBuffer de 32 octets
+    return crypto.subtle.importKey("raw", new TextEncoder().encode(motDePasse), "PBKDF2", false, ["deriveBits"])
+      .then(function (k) {
+        return crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: sel, iterations: ITERATIONS }, k, 256);
+      });
+  }
+  function dechiffre(tampon, brut) {         // tampon : ArrayBuffer du fichier chiffré ; brut : la clé
+    return crypto.subtle.importKey("raw", brut, "AES-GCM", false, ["decrypt"]).then(function (k) {
+      return crypto.subtle.decrypt({ name: "AES-GCM", iv: new Uint8Array(tampon, 16, 12) }, k, new Uint8Array(tampon, 28));
+    });
+  }
+  global.Verrou = { cle: cle, dechiffre: dechiffre, sel: function (t) { return new Uint8Array(t, 0, 16); } };
+  if (typeof document === "undefined") return;
+
+  var base64 = function (buf) { return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))); };
+  var octets = function (s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }).buffer; };
+  function cleGardee() {
+    try { var s = sessionStorage.getItem(STOCK) || localStorage.getItem(STOCK); return s ? octets(s) : null; } catch (e) { return null; }
+  }
+  function garde(brut, durable) {
+    try { sessionStorage.setItem(STOCK, base64(brut)); if (durable) localStorage.setItem(STOCK, base64(brut)); } catch (e) { /* stockage refusé */ }
+  }
+  function oublie() { try { sessionStorage.removeItem(STOCK); localStorage.removeItem(STOCK); } catch (e) { /* idem */ } }
+
+  var fichiers = {};
+  function charge(lien) {
+    var u = lien.dataset.verrou;
+    if (!fichiers[u]) fichiers[u] = fetch(new URL(u, document.baseURI)).then(function (r) {
+      if (!r.ok) throw new Error("fichier introuvable (" + r.status + ")");
+      return r.arrayBuffer();
+    });
+    return fichiers[u];
+  }
+
+  var boite, champ, etat, durable, bouton, suite, lienCourant;
+  function construit() {
+    boite = document.createElement("dialog");
+    boite.className = "verrou";
+    boite.innerHTML =
+      '<form method="dialog">' +
+      '<p class="verrou-titre"><i class="bi bi-lock-fill" aria-hidden="true"></i> Document protégé</p>' +
+      '<p class="verrou-doc"></p>' +
+      '<label for="verrou-mdp">Mot de passe communiqué en cours</label>' +
+      '<input id="verrou-mdp" type="password" autocomplete="current-password" required>' +
+      '<label class="verrou-case"><input type="checkbox"> Se souvenir de moi sur cet appareil</label>' +
+      '<p class="verrou-etat" role="status"></p>' +
+      '<p class="verrou-suite" hidden></p>' +
+      '<div class="verrou-boutons"><button type="button" value="annuler">Fermer</button>' +
+      '<button type="submit" class="verrou-ouvrir">Ouvrir</button></div></form>';
+    document.body.appendChild(boite);
+    champ = boite.querySelector("#verrou-mdp");
+    etat = boite.querySelector(".verrou-etat");
+    durable = boite.querySelector("input[type=checkbox]");
+    bouton = boite.querySelector(".verrou-ouvrir");
+    suite = boite.querySelector(".verrou-suite");
+    boite.querySelector("button[value=annuler]").addEventListener("click", function () { boite.close(); });
+    boite.querySelector("form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var lien = lienCourant, mdp = champ.value;
+      bouton.disabled = true;
+      etat.textContent = "Déchiffrement…";
+      charge(lien).then(function (tampon) {
+        return cle(mdp, global.Verrou.sel(tampon)).then(function (brut) {
+          return dechiffre(tampon, brut).then(function (clair) { garde(brut, durable.checked); return clair; });
+        });
+      }).then(function (clair) {
+        etat.textContent = "";
+        if (ouvre(lien, clair)) boite.close();
+      }, function (err) {
+        etat.textContent = err && err.name === "OperationError" ? "Mot de passe incorrect." : "Impossible de charger ce document.";
+        champ.select();
+      }).then(function () { bouton.disabled = false; });
+    });
+  }
+  function demande(lien) {
+    if (!boite) construit();
+    lienCourant = lien;
+    boite.querySelector(".verrou-doc").textContent = lien.dataset.titre || lien.textContent.trim();
+    etat.textContent = "";
+    suite.hidden = true;
+    champ.value = "";
+    if (!boite.open) boite.showModal();
+    champ.focus();
+  }
+  // Ouvre le document déchiffré ; si le navigateur bloque la fenêtre, propose un lien dans la boîte.
+  function ouvre(lien, clair) {
+    var url = URL.createObjectURL(new Blob([clair], { type: lien.dataset.type }));
+    if (lien.dataset.type === "application/pdf") {
+      if (window.open(url, "_blank")) return true;
+      if (!boite) construit();
+      suite.innerHTML = "";
+      var a = document.createElement("a");
+      a.href = url; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Ouvrir le document déchiffré";
+      suite.appendChild(a);
+      suite.hidden = false;
+      if (!boite.open) { lienCourant = lien; boite.showModal(); }
+      return false;
+    }
+    var d = document.createElement("a");
+    d.href = url; d.download = lien.dataset.nom;
+    document.body.appendChild(d); d.click(); d.remove();
+    return true;
+  }
+
+  document.addEventListener("click", function (e) {
+    var lien = e.target.closest && e.target.closest("a[data-verrou]");
+    if (!lien) return;
+    e.preventDefault();
+    var brut = cleGardee();
+    if (!brut) { demande(lien); return; }
+    charge(lien).then(function (tampon) { return dechiffre(tampon, brut); }).then(function (clair) { ouvre(lien, clair); },
+      function () { oublie(); demande(lien); });       // clé périmée (mot de passe changé) : on redemande
+  });
+})(typeof window !== "undefined" ? window : globalThis);

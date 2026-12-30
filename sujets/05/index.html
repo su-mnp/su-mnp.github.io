@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Filtrage particulaire · Méthodes numériques probabilistes</title>
+  <link rel="icon" type="image/png" href="https://su-mnp.github.io/img/favicon.png">
+  <meta name="description" content="Voie projet du cours de méthodes numériques probabilistes — M2 Mathématiques de la modélisation, Sorbonne Université">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="https://su-mnp.github.io/style.css">
+  <script defer src="https://su-mnp.github.io/verrou.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="https://su-mnp.github.io">
+        <img src="https://su-mnp.github.io/img/logo.svg" alt="">
+        <span>Méthodes numériques probabilistes</span>
+      </a>
+      <button type="button" class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="site-nav">
+        <i class="bi bi-list"></i>
+      </button>
+      <nav id="site-nav">
+        
+        
+        <a href="https://su-mnp.github.io/"><i class="bi bi-house"></i> Accueil</a>
+        
+        
+        <a href="https://su-mnp.github.io/cours/"><i class="bi bi-book"></i> Cours</a>
+        
+        
+        <a href="https://su-mnp.github.io/sujets/" class="active"><i class="bi bi-lightbulb"></i> Sujets</a>
+        
+        
+        <a href="https://su-mnp.github.io/tp/"><i class="bi bi-laptop"></i> TP</a>
+        
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    
+<p class="num">Sujet 5 <span class="ia">Assisté par IA</span></p>
+<h1>Filtrage particulaire</h1>
+<article class="sujet">
+<p><strong>Contexte.</strong> On observe de manière bruitée une chaîne de Markov cachée, et l’on veut estimer son état présent sachant les observations passées : c’est le problème du filtrage. Le filtre particulaire combine l’échantillonnage préférentiel, appliqué séquentiellement, et un rééchantillonnage des particules.</p><p><strong>Travail demandé.</strong> Choisir une chaîne cachée à espace d’états fini, observée de manière partielle ou ambiguë, pour que le filtrage soit difficile. Le filtre exact se calcule alors par récurrence et sert de référence. Programmer le filtre particulaire, sans puis avec rééchantillonnage ; étudier l’erreur en fonction du nombre de particules et du temps ; mesurer la dégénérescence des poids par la taille effective de l’échantillon ; comparer à des tirages indépendants selon le filtre exact.</p><p><strong>Pour aller plus loin.</strong> Schémas de rééchantillonnage ; estimation sans biais de la vraisemblance, et croissance de sa variance avec la longueur de la suite d’observations ; modèle à espace d’états continu ; estimation d’un paramètre.</p>
+
+<h2>Lectures</h2>
+<div class="lectures">
+<ol><li>N. J. Gordon, D. J. Salmond et A. F. M. Smith. Novel approach to nonlinear/non-Gaussian Bayesian state estimation. <em>IEE Proceedings F (Radar and Signal Processing)</em>, <strong>140</strong>(2):107–113, 1993. <span class="cit">(9 472 citations)</span></li><li>G. Kitagawa. Monte Carlo filter and smoother for non-Gaussian nonlinear state space models. <em>Journal of Computational and Graphical Statistics</em>, <strong>5</strong>(1):1–25, 1996. <span class="cit">(2 953 citations)</span></li><li>A. Doucet et A. M. Johansen. A tutorial on particle filtering and smoothing: fifteen years later. Dans D. Crisan et B. Rozovsky, éditeurs, <em>The Oxford Handbook of Nonlinear Filtering</em>, pages 656–704. Oxford University Press, 2011. <span class="cit">(1 267 citations)</span></li></ol>
+
+</div>
+</article>
+
+<nav class="pager">
+  <a href="https://su-mnp.github.io/sujets/04/">← 4. Tempering parallèle et métastabilité</a>
+  <a href="https://su-mnp.github.io/sujets/06/">6. Événements rares : la ruine d’un assureur →</a>
+</nav>
+<p class="retour"><a href="https://su-mnp.github.io/sujets">↑ Tous les sujets</a></p>
+
+  </main>
+<script>
+// Barre de navigation : masquée quand on fait défiler vers le bas, réaffichée dès qu'on remonte.
+(function () {
+  var header = document.querySelector(".site-header");
+  if (!header) return;
+  var last = window.scrollY, ticking = false;
+  function update() {
+    var y = window.scrollY, delta = y - last;
+    if (y <= header.offsetHeight) header.classList.remove("is-hidden");
+    else if (delta > 6 && !header.contains(document.activeElement) && !header.classList.contains("nav-open")) header.classList.add("is-hidden");
+    else if (delta < -6) header.classList.remove("is-hidden");
+    if (Math.abs(delta) > 6 || y <= header.offsetHeight) last = y;
+    ticking = false;
+  }
+  window.addEventListener("scroll", function () {
+    if (!ticking) { ticking = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  header.addEventListener("focusin", function () { header.classList.remove("is-hidden"); });
+  // Menu « hamburger » (petits écrans)
+  var toggle = header.querySelector(".nav-toggle");
+  function setOpen(open) {
+    header.classList.toggle("nav-open", open);
+    toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    toggle.firstElementChild.className = open ? "bi bi-x-lg" : "bi bi-list";
+  }
+  toggle.addEventListener("click", function () { setOpen(!header.classList.contains("nav-open")); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && header.classList.contains("nav-open")) { setOpen(false); toggle.focus(); }
+  });
+  document.addEventListener("click", function (e) {
+    if (header.classList.contains("nav-open") && !header.contains(e.target)) setOpen(false);
+  });
+})();
+</script>
+</body>
+</html>

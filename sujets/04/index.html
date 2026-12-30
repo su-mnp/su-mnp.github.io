@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tempering parallèle et métastabilité · Méthodes numériques probabilistes</title>
+  <link rel="icon" type="image/png" href="https://su-mnp.github.io/img/favicon.png">
+  <meta name="description" content="Voie projet du cours de méthodes numériques probabilistes — M2 Mathématiques de la modélisation, Sorbonne Université">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="https://su-mnp.github.io/style.css">
+  <script defer src="https://su-mnp.github.io/verrou.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="https://su-mnp.github.io">
+        <img src="https://su-mnp.github.io/img/logo.svg" alt="">
+        <span>Méthodes numériques probabilistes</span>
+      </a>
+      <button type="button" class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="site-nav">
+        <i class="bi bi-list"></i>
+      </button>
+      <nav id="site-nav">
+        
+        
+        <a href="https://su-mnp.github.io/"><i class="bi bi-house"></i> Accueil</a>
+        
+        
+        <a href="https://su-mnp.github.io/cours/"><i class="bi bi-book"></i> Cours</a>
+        
+        
+        <a href="https://su-mnp.github.io/sujets/" class="active"><i class="bi bi-lightbulb"></i> Sujets</a>
+        
+        
+        <a href="https://su-mnp.github.io/tp/"><i class="bi bi-laptop"></i> TP</a>
+        
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    
+<p class="num">Sujet 4 <span class="ia">Assisté par IA</span></p>
+<h1>Tempering parallèle et métastabilité</h1>
+<article class="sujet">
+<p><strong>Contexte.</strong> À basse température, une mesure de Gibbs à plusieurs modes piège l’algorithme de Metropolis dans l’un d’eux pendant un temps exponentiellement long. Le tempering parallèle fait évoluer des répliques à plusieurs températures et propose des échanges entre elles.</p><p><strong>Travail demandé.</strong> On étudie le modèle de Curie–Weiss (exercice 4.5.2 du polycopié). Sous l’algorithme de Metropolis, le nombre de spins positifs est une chaîne de naissance et de mort : en déduire la loi exacte de l’aimantation et le temps moyen de passage d’un mode à l’autre, et les comparer aux simulations. Programmer le tempering parallèle et justifier qu’il laisse invariante la mesure produit. Comparer les deux algorithmes à coût égal, sur une observable sensible aux deux modes, en mesurant l’erreur sur des exécutions indépendantes.</p><p><strong>Pour aller plus loin.</strong> Nombre de répliques nécessaires en fonction du nombre de spins ; tempering simulé ; modèle d’Ising en dimension deux.</p>
+
+<h2>Lectures</h2>
+<div class="lectures">
+<ol><li>C. J. Geyer. Markov chain Monte Carlo maximum likelihood. Dans <em>Computing Science and Statistics: Proceedings of the 23rd Symposium on the Interface</em>, pages 156–163, 1991. <span class="cit">(1 446 citations)</span></li><li>E. Marinari et G. Parisi. Simulated tempering: a new Monte Carlo scheme. <em>Europhysics Letters</em>, <strong>19</strong>(6):451–458, 1992. <span class="cit">(2 171 citations)</span></li><li>D. J. Earl et M. W. Deem. Parallel tempering: theory, applications, and new perspectives. <em>Physical Chemistry Chemical Physics</em>, <strong>7</strong>(23):3910–3916, 2005. <span class="cit">(1 927 citations)</span></li></ol>
+
+</div>
+</article>
+
+<nav class="pager">
+  <a href="https://su-mnp.github.io/sujets/03/">← 3. Échantillonnage exact : le couplage par le passé</a>
+  <a href="https://su-mnp.github.io/sujets/05/">5. Filtrage particulaire →</a>
+</nav>
+<p class="retour"><a href="https://su-mnp.github.io/sujets">↑ Tous les sujets</a></p>
+
+  </main>
+<script>
+// Barre de navigation : masquée quand on fait défiler vers le bas, réaffichée dès qu'on remonte.
+(function () {
+  var header = document.querySelector(".site-header");
+  if (!header) return;
+  var last = window.scrollY, ticking = false;
+  function update() {
+    var y = window.scrollY, delta = y - last;
+    if (y <= header.offsetHeight) header.classList.remove("is-hidden");
+    else if (delta > 6 && !header.contains(document.activeElement) && !header.classList.contains("nav-open")) header.classList.add("is-hidden");
+    else if (delta < -6) header.classList.remove("is-hidden");
+    if (Math.abs(delta) > 6 || y <= header.offsetHeight) last = y;
+    ticking = false;
+  }
+  window.addEventListener("scroll", function () {
+    if (!ticking) { ticking = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  header.addEventListener("focusin", function () { header.classList.remove("is-hidden"); });
+  // Menu « hamburger » (petits écrans)
+  var toggle = header.querySelector(".nav-toggle");
+  function setOpen(open) {
+    header.classList.toggle("nav-open", open);
+    toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    toggle.firstElementChild.className = open ? "bi bi-x-lg" : "bi bi-list";
+  }
+  toggle.addEventListener("click", function () { setOpen(!header.classList.contains("nav-open")); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && header.classList.contains("nav-open")) { setOpen(false); toggle.focus(); }
+  });
+  document.addEventListener("click", function (e) {
+    if (header.classList.contains("nav-open") && !header.contains(e.target)) setOpen(false);
+  });
+})();
+</script>
+</body>
+</html>

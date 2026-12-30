@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Échantillonnage exact : le couplage par le passé · Méthodes numériques probabilistes</title>
+  <link rel="icon" type="image/png" href="https://su-mnp.github.io/img/favicon.png">
+  <meta name="description" content="Voie projet du cours de méthodes numériques probabilistes — M2 Mathématiques de la modélisation, Sorbonne Université">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="https://su-mnp.github.io/style.css">
+  <script defer src="https://su-mnp.github.io/verrou.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="https://su-mnp.github.io">
+        <img src="https://su-mnp.github.io/img/logo.svg" alt="">
+        <span>Méthodes numériques probabilistes</span>
+      </a>
+      <button type="button" class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="site-nav">
+        <i class="bi bi-list"></i>
+      </button>
+      <nav id="site-nav">
+        
+        
+        <a href="https://su-mnp.github.io/"><i class="bi bi-house"></i> Accueil</a>
+        
+        
+        <a href="https://su-mnp.github.io/cours/"><i class="bi bi-book"></i> Cours</a>
+        
+        
+        <a href="https://su-mnp.github.io/sujets/" class="active"><i class="bi bi-lightbulb"></i> Sujets</a>
+        
+        
+        <a href="https://su-mnp.github.io/tp/"><i class="bi bi-laptop"></i> TP</a>
+        
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    
+<p class="num">Sujet 3 <span class="ia">Assisté par IA</span></p>
+<h1>Échantillonnage exact : le couplage par le passé</h1>
+<article class="sujet">
+<p><strong>Contexte.</strong> Après un nombre fini de pas, une chaîne de Markov ne fournit qu’un échantillon approché de sa loi stationnaire. L’algorithme de Propp et Wilson utilise des copies couplées de la chaîne, lancées de plus en plus loin dans le passé, pour produire des tirages suivant <em>exactement</em> cette loi.</p><p><strong>Travail demandé.</strong> Comprendre et justifier l’algorithme, à partir de l’exercice 4.5.4 du polycopié. Le programmer pour l’échantillonneur de Gibbs du modèle d’Ising, en exploitant la monotonie pour ne suivre que deux chaînes. Vérifier l’exactitude par énumération sur une grille <math><mn>4</mn><mo lspace="0.2222222222222222em" rspace="0.2222222222222222em">×</mo><mn>4</mn></math>, et montrer sur un exemple que deux variantes « naturelles » sont biaisées : s’arrêter à la première coalescence vers le futur, et tirer de nouveaux aléas à chaque retour en arrière. Étudier le temps de coalescence en fonction de la taille et de la température.</p><p><strong>Pour aller plus loin.</strong> Estimateurs sans biais par couplage décalé (Jacob et al.), et bornes sur la distance à l’équilibre qui s’en déduisent ; comparaison avec une longue chaîne, à coût égal.</p>
+
+<h2>Lectures</h2>
+<div class="lectures">
+<ol><li>J. G. Propp et D. B. Wilson. Exact sampling with coupled Markov chains and applications to statistical mechanics. <em>Random Structures &amp; Algorithms</em>, <strong>9</strong>(1-2):223–252, 1996. <span class="cit">(1 385 citations)</span></li><li>P. E. Jacob, J. O’Leary et Y. F. Atchadé. Unbiased Markov chain Monte Carlo methods with couplings. <em>Journal of the Royal Statistical Society: Series B</em>, <strong>82</strong>(3):543–600, 2020. <span class="cit">(265 citations)</span></li><li>D. A. Levin et Y. Peres. <em>Markov Chains and Mixing Times</em>. American Mathematical Society, deuxième édition, 2017. <span class="cit">(2 261 citations)</span></li></ol>
+
+</div>
+</article>
+
+<nav class="pager">
+  <a href="https://su-mnp.github.io/sujets/02/">← 2. Modèle d’Ising : algorithmes de clusters et transition de phase</a>
+  <a href="https://su-mnp.github.io/sujets/04/">4. Tempering parallèle et métastabilité →</a>
+</nav>
+<p class="retour"><a href="https://su-mnp.github.io/sujets">↑ Tous les sujets</a></p>
+
+  </main>
+<script>
+// Barre de navigation : masquée quand on fait défiler vers le bas, réaffichée dès qu'on remonte.
+(function () {
+  var header = document.querySelector(".site-header");
+  if (!header) return;
+  var last = window.scrollY, ticking = false;
+  function update() {
+    var y = window.scrollY, delta = y - last;
+    if (y <= header.offsetHeight) header.classList.remove("is-hidden");
+    else if (delta > 6 && !header.contains(document.activeElement) && !header.classList.contains("nav-open")) header.classList.add("is-hidden");
+    else if (delta < -6) header.classList.remove("is-hidden");
+    if (Math.abs(delta) > 6 || y <= header.offsetHeight) last = y;
+    ticking = false;
+  }
+  window.addEventListener("scroll", function () {
+    if (!ticking) { ticking = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  header.addEventListener("focusin", function () { header.classList.remove("is-hidden"); });
+  // Menu « hamburger » (petits écrans)
+  var toggle = header.querySelector(".nav-toggle");
+  function setOpen(open) {
+    header.classList.toggle("nav-open", open);
+    toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    toggle.firstElementChild.className = open ? "bi bi-x-lg" : "bi bi-list";
+  }
+  toggle.addEventListener("click", function () { setOpen(!header.classList.contains("nav-open")); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && header.classList.contains("nav-open")) { setOpen(false); toggle.focus(); }
+  });
+  document.addEventListener("click", function (e) {
+    if (header.classList.contains("nav-open") && !header.contains(e.target)) setOpen(false);
+  });
+})();
+</script>
+</body>
+</html>

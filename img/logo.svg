@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 48">
+  <!-- Une marche aléatoire entre trois puits : logo de la barre de navigation. -->
+  <polyline points="7,35 12,30 9,26 15,24 13,31 19,33 22,26 27,21 25,15 31,11 36,14 33,19 39,23 44,28 42,34 49,36 54,31 51,26 57,24"
+    fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/>
+  <circle cx="13" cy="30" r="4.2" fill="#ffe27a"/>
+  <circle cx="31" cy="13" r="4.2" fill="#bef0eb"/>
+  <circle cx="52" cy="30" r="4.2" fill="#ffe27a"/>
+</svg>
