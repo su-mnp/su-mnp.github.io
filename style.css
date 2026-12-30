@@ -375,8 +375,25 @@ math:not([display="block"]) { white-space: nowrap; }
   font-size: .72rem; font-weight: 700; letter-spacing: 0; text-transform: none; white-space: nowrap;
   color: var(--oe); background: var(--oe-soft); border: 1px solid var(--oe); }
 .instructions li > p { margin: .35rem 0; }
-.instructions table { width: auto; margin: 1rem 0 1.5rem; }
-.instructions th, .instructions td { padding: .45rem 1.1rem .45rem .2rem; }
+/* Tableau du document (barème) : une carte, comme les tableaux des autres sites de cours */
+.instructions table { width: 100%; margin: 1.1rem 0 1.8rem; border-collapse: separate; border-spacing: 0;
+  overflow: hidden; font-size: .95rem; background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+  box-shadow: var(--shadow); }
+.instructions thead { background: linear-gradient(135deg, #1f5fa8 0%, #2980d4 100%); }
+.instructions th { padding: .8rem 1.2rem; border: none; color: #fff; font-size: .78rem; letter-spacing: .04em; text-transform: uppercase; }
+.instructions th strong { font-weight: 600; }
+.instructions td { padding: .75rem 1.2rem; border: none; border-top: 1px solid var(--line); vertical-align: middle; }
+.instructions td:first-child { font-weight: 600; }
+.instructions td:nth-child(2) { color: var(--muted); }
+.instructions th:last-child, .instructions td:last-child { text-align: right; white-space: nowrap; }
+.instructions td:last-child { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+.instructions tbody tr { transition: background .15s ease; }
+.instructions tbody tr:hover { background: var(--accent-soft); }
+.instructions tbody tr:last-child { background: var(--accent-soft); }
+.instructions tbody tr:last-child td { border-top: 2px solid var(--line); }
+/* Les valeurs encore marquées « à confirmer » dans le document (en rouge dans le PDF) s'affichent normalement */
+.instructions .afaire { color: inherit; }
+@media (max-width: 640px) { .instructions th, .instructions td { padding: .6rem .7rem; } }
 
 /* Liste des sujets : une carte par sujet */
 .sujets { list-style: none; padding: 0; margin: 1.5rem 0; display: grid; gap: 1rem;
