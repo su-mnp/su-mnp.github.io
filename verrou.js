@@ -107,7 +107,12 @@
     champ.focus();
   }
   // Ouvre le document déchiffré ; si le navigateur bloque la fenêtre, propose un lien dans la boîte.
+  // Un lien de type application/json n'ouvre rien : il prévient la page, qui affiche le contenu déchiffré.
   function ouvre(lien, clair) {
+    if (lien.dataset.type === "application/json") {
+      lien.dispatchEvent(new CustomEvent("verrou:ouvert", { bubbles: true, detail: { texte: new TextDecoder().decode(clair) } }));
+      return true;
+    }
     var url = URL.createObjectURL(new Blob([clair], { type: lien.dataset.type }));
     if (lien.dataset.type === "application/pdf") {
       if (window.open(url, "_blank")) return true;
@@ -125,6 +130,15 @@
     document.body.appendChild(d); d.click(); d.remove();
     return true;
   }
+
+  // Déchiffre le fichier du lien avec la clé gardée, sans rien demander : null s'il n'y a pas de clé valable.
+  global.Verrou.sansDemander = function (lien) {
+    var brut = cleGardee(lien);
+    if (!brut) return Promise.resolve(null);
+    return charge(lien).then(function (tampon) { return dechiffre(tampon, brut); }).then(function (clair) { return new TextDecoder().decode(clair); },
+      function () { return null; });
+  };
+  global.Verrou.oublie = oublie;
 
   document.addEventListener("click", function (e) {
     var lien = e.target.closest && e.target.closest("a[data-verrou]");

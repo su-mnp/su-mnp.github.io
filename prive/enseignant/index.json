@@ -1,207 +1,30 @@
 {
   "sel": "496a2b060ae44e99fb64f534224b4b8f",
   "iterations": 600000,
-  "documents": [
-    {
-      "titre": "Déchiffrer un message codé par MCMC",
-      "nom": "2-1-dechiffrement.pdf",
-      "sujet": "Déchiffrer",
-      "etat": "proposé",
-      "type": "application/pdf",
-      "taille": "220 ko",
-      "enc": "prive/enseignant/26cd6b4af1f8e50a1a87488f.bin"
-    },
-    {
-      "titre": "Redécoupage électoral et détection du gerrymandering",
-      "nom": "4-3-redecoupage.pdf",
-      "sujet": "Redécoupage",
-      "etat": "proposé",
-      "type": "application/pdf",
-      "taille": "306 ko",
-      "enc": "prive/enseignant/8141c88f7d1115d4c45c03be.bin"
-    },
-    {
-      "titre": "Restauration d'images : de Geman et Geman à la coupe minimale",
-      "nom": "3-2-restauration-images.pdf",
-      "sujet": "Restauration",
-      "etat": "proposé",
-      "type": "application/pdf",
-      "taille": "314 ko",
-      "enc": "prive/enseignant/e8f957be41902244582c14ad.bin"
-    },
-    {
-      "titre": "Modèle d'Ising : algorithmes de clusters et transition de phase",
-      "nom": "2-2-ising-clusters.pdf",
-      "sujet": "Ising",
-      "etat": "proposé",
-      "type": "application/pdf",
-      "taille": "340 ko",
-      "enc": "prive/enseignant/1c39e64d855022289d1a3ea9.bin"
-    },
-    {
-      "titre": "Filtrage particulaire",
-      "nom": "2-6-filtrage-particulaire.pdf",
-      "sujet": "Filtrage particulaire",
-      "etat": "proposé",
-      "type": "application/pdf",
-      "taille": "335 ko",
-      "enc": "prive/enseignant/6141f29c71e36d29c069868e.bin"
-    },
-    {
-      "titre": "Événements rares : quatre approches pour la ruine d'un assureur",
-      "nom": "3-1-evenements-rares.pdf",
-      "sujet": "ruine",
-      "etat": "proposé",
-      "type": "application/pdf",
-      "taille": "256 ko",
-      "enc": "prive/enseignant/daa0edce854f4e923bd15ae7.bin"
-    },
-    {
-      "titre": "Tempering parallèle et métastabilité",
-      "nom": "2-5-tempering.pdf",
-      "sujet": "Tempering",
-      "etat": "proposé",
-      "type": "application/pdf",
-      "taille": "338 ko",
-      "enc": "prive/enseignant/50df8f8c68b565ce7e295065.bin"
-    },
-    {
-      "titre": "Répartition de charge : le couplage par le passé",
-      "nom": "2-3-files-attente.pdf",
-      "sujet": "couplage par le passé",
-      "etat": "proposé",
-      "type": "application/pdf",
-      "taille": "178 ko",
-      "enc": "prive/enseignant/c64ac4a1b315aa92884ec6d8.bin"
-    },
-    {
-      "titre": "Couplage par le passé : modèle d'Ising",
-      "nom": "2-3-couplage-passe.pdf",
-      "sujet": "couplage par le passé",
-      "etat": "version précédente",
-      "type": "application/pdf",
-      "taille": "333 ko",
-      "enc": "prive/enseignant/3effbc5040703e61ab68c4fb.bin"
-    },
-    {
-      "titre": "Couplage par le passé : pavages aléatoires",
-      "nom": "2-3-pavages.pdf",
-      "sujet": "couplage par le passé",
-      "etat": "version précédente",
-      "type": "application/pdf",
-      "taille": "565 ko",
-      "enc": "prive/enseignant/bd67cf70a705bd55c634f9fc.bin"
-    },
-    {
-      "titre": "Coefficients de transport et différentiation automatique",
-      "nom": "4-6-coefficients-transport.pdf",
-      "sujet": "coefficients de transport",
-      "etat": "proposé",
-      "type": "application/pdf",
-      "taille": "315 ko",
-      "enc": "prive/enseignant/1807034a4f2116cd7e64ff1c.bin"
-    },
-    {
-      "titre": "La méthode des répliques parallèles",
-      "nom": "4-5-repliques-paralleles.pdf",
-      "sujet": "répliques parallèles",
-      "etat": "proposé",
-      "type": "application/pdf",
-      "taille": "322 ko",
-      "enc": "prive/enseignant/152cdd84656fa80f2e103b4a.bin"
-    },
-    {
-      "titre": "Filtre de Kalman d'ensemble et filtre particulaire",
-      "nom": "4-7-kalman-ensemble.pdf",
-      "sujet": "Kalman",
-      "etat": "proposé",
-      "type": "application/pdf",
-      "taille": "290 ko",
-      "enc": "prive/enseignant/28148ca8126b28475fbe2307.bin"
-    },
-    {
-      "titre": "MCMC en grande dimension",
-      "nom": "2-9-grande-dimension.pdf",
-      "sujet": "grande dimension",
-      "etat": "proposé",
-      "type": "application/pdf",
-      "taille": "323 ko",
-      "enc": "prive/enseignant/581a9d608225a0138f3959af.bin"
-    },
-    {
-      "titre": "MCMC augmenté par une loi de proposition apprise",
-      "nom": "2-10-proposition-apprise.pdf",
-      "sujet": "apprentissage automatique",
-      "etat": "proposé",
-      "type": "application/pdf",
-      "taille": "290 ko",
-      "enc": "prive/enseignant/904cd7059535a025c00e7412.bin"
-    },
-    {
-      "titre": "Modèles de diffusion : échantillonner en remontant le temps",
-      "nom": "2-11-diffusion.pdf",
-      "sujet": "Modèles de diffusion",
-      "etat": "proposé",
-      "type": "application/pdf",
-      "taille": "237 ko",
-      "enc": "prive/enseignant/3ce45978f92c66c1079257eb.bin"
-    },
-    {
-      "titre": "Modèles de diffusion : fabriquer des envahisseurs (prolongement)",
-      "nom": "2-12-envahisseurs.pdf",
-      "sujet": "Modèles de diffusion",
-      "etat": "proposé",
-      "type": "application/pdf",
-      "taille": "122 ko",
-      "enc": "prive/enseignant/fcf168695d1d81217e04f9c9.bin"
-    },
-    {
-      "titre": "Chaînes de Markov non réversibles",
-      "nom": "2-4-non-reversibles.pdf",
-      "etat": "en réserve",
-      "type": "application/pdf",
-      "taille": "313 ko",
-      "enc": "prive/enseignant/f9e2c3c34adfd450d5a51e42.bin"
-    },
-    {
-      "titre": "Comptage approché et calcul de fonctions de partition",
-      "nom": "2-7-comptage.pdf",
-      "etat": "en réserve",
-      "type": "application/pdf",
-      "taille": "329 ko",
-      "enc": "prive/enseignant/81e0529995ef1bae884df10b.bin"
-    },
-    {
-      "titre": "Mélanger un jeu de cartes : temps de mélange et cutoff",
-      "nom": "2-8-melange-cartes.pdf",
-      "etat": "en réserve",
-      "type": "application/pdf",
-      "taille": "332 ko",
-      "enc": "prive/enseignant/f38c6de84b285c4d4f557c41.bin"
-    },
-    {
-      "titre": "Finance : options exotiques et réduction de variance",
-      "nom": "4-1-options.pdf",
-      "etat": "en réserve",
-      "type": "application/pdf",
-      "taille": "272 ko",
-      "enc": "prive/enseignant/df455554629f93e2ea999af0.bin"
-    },
-    {
-      "titre": "Risque de crédit et copule gaussienne",
-      "nom": "4-2-risque-credit.pdf",
-      "etat": "retiré",
-      "type": "application/pdf",
-      "taille": "284 ko",
-      "enc": "prive/enseignant/67f6b73ef34277e7cdb4a6e1.bin"
-    },
-    {
-      "titre": "Fiabilité d'un réseau",
-      "nom": "4-4-fiabilite-reseau.pdf",
-      "etat": "retiré",
-      "type": "application/pdf",
-      "taille": "256 ko",
-      "enc": "prive/enseignant/f521b01a904f1da1e7f1671e.bin"
-    }
+  "liste": "prive/enseignant/388a8d5c452de331b0464473.bin",
+  "fichiers": [
+    "prive/enseignant/152cdd84656fa80f2e103b4a.bin",
+    "prive/enseignant/1807034a4f2116cd7e64ff1c.bin",
+    "prive/enseignant/1c39e64d855022289d1a3ea9.bin",
+    "prive/enseignant/26cd6b4af1f8e50a1a87488f.bin",
+    "prive/enseignant/28148ca8126b28475fbe2307.bin",
+    "prive/enseignant/3ce45978f92c66c1079257eb.bin",
+    "prive/enseignant/3effbc5040703e61ab68c4fb.bin",
+    "prive/enseignant/50df8f8c68b565ce7e295065.bin",
+    "prive/enseignant/581a9d608225a0138f3959af.bin",
+    "prive/enseignant/6141f29c71e36d29c069868e.bin",
+    "prive/enseignant/67f6b73ef34277e7cdb4a6e1.bin",
+    "prive/enseignant/8141c88f7d1115d4c45c03be.bin",
+    "prive/enseignant/81e0529995ef1bae884df10b.bin",
+    "prive/enseignant/904cd7059535a025c00e7412.bin",
+    "prive/enseignant/bd67cf70a705bd55c634f9fc.bin",
+    "prive/enseignant/c64ac4a1b315aa92884ec6d8.bin",
+    "prive/enseignant/daa0edce854f4e923bd15ae7.bin",
+    "prive/enseignant/df455554629f93e2ea999af0.bin",
+    "prive/enseignant/e8f957be41902244582c14ad.bin",
+    "prive/enseignant/f38c6de84b285c4d4f557c41.bin",
+    "prive/enseignant/f521b01a904f1da1e7f1671e.bin",
+    "prive/enseignant/f9e2c3c34adfd450d5a51e42.bin",
+    "prive/enseignant/fcf168695d1d81217e04f9c9.bin"
   ]
 }

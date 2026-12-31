@@ -557,6 +557,9 @@ h1 span.tag-enseignant { margin-left: .7rem; vertical-align: .5em; }
 .reserve-enseignant { margin: 1.6rem 0 0; padding-top: 1rem; border-top: 1px dashed var(--line); font-size: .92rem; }
 .reserve-enseignant .tag-enseignant { margin-right: .6rem; }
 .rapports .note { white-space: nowrap; }
+.enseignant-ouvrir { display: inline-block; margin-left: .6rem; padding: .3rem .9rem; border-radius: 999px; font-weight: 600;
+  color: var(--ens); background: var(--ens-soft); border: 1px solid var(--ens); }
+.enseignant-ouvrir:hover { text-decoration: none; filter: brightness(.97); }
 dialog.verrou-enseignant .verrou-titre .bi { color: var(--ens); }
 .verrous li { margin: .6rem 0; }
 .verrous .indisponible { color: var(--muted); }
