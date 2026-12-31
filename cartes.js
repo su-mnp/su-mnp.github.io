@@ -329,29 +329,34 @@
       } };
     },
 
-    // Coefficients de transport : douze marches vues avec un recul croissant.
+    // Coefficients de transport : l'histogramme des positions, un puits par barre, tend vers une gaussienne.
     transport(d) {
-      const o = octets(d.traj), T = d.temps, W = 12, X = new Int16Array(T.length * W), fin = 9;
-      for (let i = 0; i < X.length; i++) X[i] = (o[2 * i] | (o[2 * i + 1] << 8)) << 16 >> 16;
+      const o = octets(d.hist), q = octets(d.part), NB = 2 * d.demi + 1, NT = d.nh.length, P = d.L / 2, fin = 9, base = 116;
+      const hist = new Float64Array(NT * NB), X = new Int16Array(NT * d.G), Vmax = Math.max(...d.V), Vmin = Math.min(...d.V);
+      for (let i = 0; i < hist.length; i++) hist[i] = (o[2 * i] | (o[2 * i + 1] << 8)) / d.M;
+      for (let i = 0; i < X.length; i++) X[i] = (q[2 * i] | (q[2 * i + 1] << 8)) << 16 >> 16;
+      const mixe = (a, b, u) => a + (b - a) * u;
+      const V = (x) => { const r = ((x % d.L) + d.L) % d.L, i = Math.floor(r); return mixe(d.V[i], d.V[(i + 1) % d.L], r - i); };
       return { duree: fin + 2, fixe: fin, dessine(g, t) {
-        const n = 10 * Math.pow(1e4, Math.min(t / fin, 1)), demi = 14 + 3.1 * Math.sqrt(2 * d.D * n), Y = (x) => H / 2 - ((x - 8) / demi) * (H / 2);
+        // on part de n = 10 : avant, rien ne bouge
+        const deb = d.nh.findIndex((n) => n >= 10), s = deb + Math.min(t / fin, 1) * (NT - 1 - deb), a = Math.min(Math.floor(s), NT - 1), b = Math.min(a + 1, NT - 1), u = s - a;
+        const n = Math.exp(mixe(Math.log(d.nh[a]), Math.log(d.nh[b]), u)), sd = Math.sqrt(2 * d.D * n), demi = 2.5 * P + 3.1 * sd;
+        const px = (x) => L / 2 + ((x - 4) / demi) * (L / 2), part = (k) => mixe(hist[a * NB + k], hist[b * NB + k], u), pic = P / (sd * Math.sqrt(2 * Math.PI));
+        let haut = Math.min(pic, 1);
+        for (let k = 0; k < NB; k++) haut = Math.max(haut, part(k));
+        const Y = (v) => base - (v / haut) * (base - 10), y = (x) => 145 - ((V(x) - Vmin) / (Vmax - Vmin)) * 22;
         g.fillStyle = "#ffffff"; g.fillRect(0, 0, L, H);
-        g.fillStyle = "#edf0f3";
-        for (let k = Math.floor((8 - demi) / d.L) - 1; k <= Math.ceil((8 + demi) / d.L); k++) g.fillRect(0, Y(k * d.L + 13.5), L, Y(k * d.L + 2.5) - Y(k * d.L + 13.5));
-        g.lineWidth = 1.2; g.globalAlpha = 0.65;
-        for (let j = 0; j < W; j++) {
-          g.strokeStyle = j % 3 ? BLEU : ORANGE; g.beginPath(); g.moveTo(0, Y(X[j]));
-          let dernier = X[j];
-          for (let i = 1; i < T.length && T[i] <= n; i++) { const px = (T[i] / n) * L; g.lineTo(px, Y(dernier)); dernier = X[i * W + j]; g.lineTo(px, Y(dernier)); }
-          g.lineTo(L, Y(dernier)); g.stroke();
-        }
-        g.globalAlpha = 1; g.strokeStyle = ENCRE; g.lineWidth = 1.4; g.setLineDash([5, 4]);
-        for (const e of [-1, 1]) {
-          g.beginPath();
-          for (let i = 0; i <= 80; i++) { const px = (i / 80) * L, py = Y(8 + e * 2 * Math.sqrt(2 * d.D * n * i / 80)); if (i) g.lineTo(px, py); else g.moveTo(px, py); }
-          g.stroke();
-        }
-        g.setLineDash([]);
+        g.fillStyle = "#9cc3ee";
+        for (let k = 0; k < NB; k++) { const x1 = px((k - d.demi) * P), x2 = px((k - d.demi + 1) * P); if (x2 > 0 && x1 < L) g.fillRect(x1 + 0.6, Y(part(k)), x2 - x1 - 1.2, base - Y(part(k))); }
+        g.strokeStyle = ORANGE; g.lineWidth = 2.2; g.globalAlpha = Math.max(0, Math.min(1, (sd - 3) / 4)); g.beginPath();
+        for (let i = 0; i <= 160; i++) { const x = 4 + demi * (i / 80 - 1), v = Y(pic * Math.exp(-((x - 4) ** 2) / (2 * sd * sd))); if (i) g.lineTo(px(x), v); else g.moveTo(px(x), v); }
+        g.stroke(); g.globalAlpha = 1;
+        g.strokeStyle = "#8a8a8a"; g.lineWidth = 1; g.beginPath();
+        for (let i = 0; i <= 840; i++) { const x = 4 + demi * (i / 420 - 1); if (i) g.lineTo(px(x), y(x)); else g.moveTo(px(x), y(x)); }
+        g.stroke();
+        g.fillStyle = BLEU; g.globalAlpha = 0.65;
+        for (let j = 0; j < d.G; j++) { const x = mixe(X[a * d.G + j], X[b * d.G + j], u); g.beginPath(); g.arc(px(x), y(x) - 1.5, 2.6, 0, 2 * Math.PI); g.fill(); }
+        g.globalAlpha = 1;
       } };
     },
 
