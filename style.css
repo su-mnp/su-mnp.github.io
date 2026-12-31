@@ -423,6 +423,22 @@ math:not([display="block"]) { white-space: nowrap; }
 .sujet-libre .sujet-titre { color: var(--orange); }
 .sujet-libre .sujet-vignette { border-bottom-color: var(--orange-strong); }
 @media (max-width: 640px) { .sujets { grid-template-columns: 1fr; } }
+/* Jauge de proximité au cours : trois barres, pleines jusqu'au niveau du sujet, puis le libellé */
+.jauge { display: inline-flex; align-items: center; gap: .45rem; font-size: .78rem; font-weight: 600; line-height: 1.2;
+  letter-spacing: 0; text-transform: none; white-space: nowrap; color: var(--muted); }
+.jauge-barres { display: inline-flex; gap: 3px; }
+.jauge-barres i { width: 1.05rem; height: .4rem; border-radius: 999px; background: var(--line); }
+.jauge[data-niveau="1"] i:nth-child(-n+1), .jauge[data-niveau="2"] i:nth-child(-n+2),
+.jauge[data-niveau="3"] i { background: var(--accent); }
+/* Sur une carte : en bas, séparée du résumé par un filet */
+.sujets a { display: flex; flex-direction: column; }
+.sujets a > * { flex: none; }
+.sujet-jauge { display: block; margin-top: auto; padding-top: .9rem; }
+.sujet-jauge .jauge { display: flex; padding-top: .6rem; border-top: 1px solid var(--line); }
+.num .jauge { margin-left: .8rem; vertical-align: .05em; }
+.legende-jauge { list-style: none; padding: 0; margin: .5rem 0 1.4rem; font-size: .95rem; }
+.legende-jauge li { display: grid; grid-template-columns: 14.5rem 1fr; column-gap: .8rem; align-items: baseline; margin: .35rem 0; }
+@media (max-width: 640px) { .legende-jauge li { grid-template-columns: 1fr; } }
 
 /* Page simple en Markdown (templates/page.html) : étapes numérotées, commandes et touches */
 .page h3 { margin: 1.6rem 0 .5rem; font-size: 1.08rem; }
