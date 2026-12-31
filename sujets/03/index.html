@@ -1161,12 +1161,68 @@
     }, depart("tr"));
   }
 
+  // 14. Modèle de diffusion : retour en temps avec le score appris par un réseau ---------------------
+  function score(racine, d) {
+    const L = 720, H = 380, NT = d.NT, G = d.G, NF = d.NX * d.NY;
+    const ctx = toile(racine, L, H, "Animation : un nuage de points gaussien devient les lettres MNP, en suivant le score appris par un réseau de neurones.");
+    legende(racine, [[SYMB.trait(COUL.enkf), "score appris"], [SYMB.trait(COUL.pf), "score exact"], [SYMB.trait(COUL.gris), "flèches : le score appris, à l'échelle du bruit"]]);
+    const app = decode(d.appris, -d.lim, d.lim), oe = octets(d.exact), od = octets(d.donnees), oc = octets(d.champ);
+    // decode lit des entiers signés ; les nôtres ne le sont pas.
+    for (let i = 0; i < app.length; i++) app[i] += app[i] >= 0 ? -d.lim : d.lim;
+    const v8 = (o) => (o / 127.5 - 1) * d.lim;
+    const exa = Float32Array.from(oe, v8), don = Float32Array.from(od, v8), champ = Float32Array.from(oc, (o) => o / 127.5 - 1);
+    const A = { x: 8, y: 26, L: 462, H: 346 }, B = { x: 482, y: 26, L: 230, H: 153 }, C = { x: 482, y: 219, L: 230, H: 153 };
+    const trame = (t, f) => t.subarray(2 * f * G, 2 * (f + 1) * G);
+    function dans(g, titre, couleur, trace) {
+      cadre(ctx, g, titre, couleur);
+      ctx.save(); ctx.beginPath(); ctx.rect(g.x + 1, g.y + 1, g.L - 2, g.H - 2); ctx.clip();
+      const k = g.L / (2 * d.LX);
+      trace((x) => g.x + g.L / 2 + k * x, (y) => g.y + g.H / 2 - k * y);
+      ctx.restore();
+    }
+    function fleches(fx, fy, f, e, u, p, q) {
+      ctx.strokeStyle = COUL.gris; ctx.lineWidth = 1.1;
+      for (let j = 0; j < NF; j++) {
+        const x = -d.LX + (2 * d.LX * (1 + (j % d.NX))) / (d.NX + 1), y = -d.LY + (2 * d.LY * (1 + Math.floor(j / d.NX))) / (d.NY + 1);
+        // Le réseau n'a rien appris loin des données : on ne montre le champ qu'au voisinage des points.
+        let r = 9;
+        for (let i = 0; i < G; i++) {
+          const a = mixe(p[2 * i], q[2 * i], u) - x, b = mixe(p[2 * i + 1], q[2 * i + 1], u) - y;
+          r = Math.min(r, a * a + b * b);
+        }
+        const o = Math.max(0, Math.min(1, 2 - Math.sqrt(r) / 0.2));
+        if (o === 0) continue;
+        const cx = mixe(champ[2 * (f * NF + j)], champ[2 * (e * NF + j)], u), cy = mixe(champ[2 * (f * NF + j) + 1], champ[2 * (e * NF + j) + 1], u);
+        const n = Math.hypot(cx, cy), l = 24 * Math.sqrt(n);
+        if (n < 0.004) continue;
+        const X = fx(x), Y = fy(y), ux = cx / n, uy = -cy / n, X1 = X + l * ux, Y1 = Y + l * uy;
+        ctx.globalAlpha = 0.75 * o;
+        ctx.beginPath(); ctx.moveTo(X, Y); ctx.lineTo(X1, Y1);
+        ctx.moveTo(X1 - 4 * ux - 2.5 * uy, Y1 - 4 * uy + 2.5 * ux); ctx.lineTo(X1, Y1); ctx.lineTo(X1 - 4 * ux + 2.5 * uy, Y1 - 4 * uy - 2.5 * ux);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+    lecteur(racine, NT, 7, function (s) {
+      const f = Math.min(Math.floor(s), NT - 1), e = Math.min(f + 1, NT - 1), u = s - f;
+      ctx.clearRect(0, 0, L, H);
+      dans(A, "Échantillonnage avec le score appris", COUL.enkf, (fx, fy) => {
+        fleches(fx, fy, f, e, u, trame(app, f), trame(app, e));
+        nuage(ctx, trame(app, f), trame(app, e), u, G, fx, fy, COUL.enkf, 2.6);
+      });
+      dans(B, "Données d'apprentissage", COUL.encre2, (fx, fy) => nuage(ctx, don, don, 0, don.length / 2, fx, fy, COUL.encre2, 1));
+      dans(C, "Score exact, mêmes aléas", COUL.pf, (fx, fy) => nuage(ctx, trame(exa, f), trame(exa, e), u, G, fx, fy, COUL.pf, 1.5));
+      const t = d.temps[f];
+      return "Pas " + f + " sur " + (NT - 1) + ", temps t = " + (t === 0 ? "0" : t >= 0.095 ? fr(t, 2) : fr(t, 4)) + ".";
+    }, depart("sc"));
+  }
+
   function installe() {
     const scenes = [["anim-l63", "donnees-l63", lorenz63], ["anim-l96", "donnees-l96", lorenz96],
                     ["anim-sous-marin", "donnees-sous-marin", sousMarin], ["anim-parrep", "donnees-parrep", parrep],
                     ["anim-dechiffrement", "donnees-dechiffrement", dechiffrement], ["anim-ising", "donnees-ising", ising], ["anim-splitting", "donnees-splitting", splitting],
                     ["anim-restauration", "donnees-restauration", restauration], ["anim-dimension", "donnees-dimension", dimension],
-                    ["anim-flot", "donnees-flot", flot], ["anim-transport", "donnees-transport", transport]];
+                    ["anim-flot", "donnees-flot", flot], ["anim-transport", "donnees-transport", transport], ["anim-score", "donnees-score", score]];
     for (const [id, idDonnees, construit] of scenes) {
       const fig = document.getElementById(id), d = lire(idDonnees);
       if (!fig || !d) continue;
