@@ -4,8 +4,10 @@
  * Un lien <a data-verrou="prive/….bin" data-type="application/pdf" data-nom="x.pdf"> demande le mot de
  * passe, en dérive la clé (PBKDF2-SHA256), déchiffre le fichier dans le navigateur et l'ouvre.
  * Format d'un fichier chiffré : sel (16 octets) | vecteur d'initialisation (12) | chiffré et étiquette.
- * Le sel est le même pour tous les documents : la clé, gardée pour la session (ou sur l'appareil si la
- * case est cochée), les ouvre tous. Un mot de passe faux se reconnaît à l'échec du déchiffrement.
+ * Le sel est le même pour tous les documents d'un groupe : la clé, gardée pour la session (ou sur l'appareil
+ * si la case est cochée), les ouvre tous. Un mot de passe faux se reconnaît à l'échec du déchiffrement.
+ * Un lien qui porte data-groupe="enseignant" appartient au groupe des documents réservés à l'enseignant,
+ * qui a son propre mot de passe : sa clé est gardée à part.
  */
 (function (global) {
   "use strict";
@@ -27,13 +29,18 @@
 
   var base64 = function (buf) { return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))); };
   var octets = function (s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }).buffer; };
-  function cleGardee() {
-    try { var s = sessionStorage.getItem(STOCK) || localStorage.getItem(STOCK); return s ? octets(s) : null; } catch (e) { return null; }
+  var TEXTES = {
+    "": ["Document protégé", "Mot de passe communiqué en cours"],
+    enseignant: ["Document réservé à l'enseignant", "Mot de passe de l'enseignant"]
+  };
+  function stock(lien) { return lien.dataset.groupe ? STOCK + "-" + lien.dataset.groupe : STOCK; }
+  function cleGardee(lien) {
+    try { var s = sessionStorage.getItem(stock(lien)) || localStorage.getItem(stock(lien)); return s ? octets(s) : null; } catch (e) { return null; }
   }
-  function garde(brut, durable) {
-    try { sessionStorage.setItem(STOCK, base64(brut)); if (durable) localStorage.setItem(STOCK, base64(brut)); } catch (e) { /* stockage refusé */ }
+  function garde(lien, brut, durable) {
+    try { sessionStorage.setItem(stock(lien), base64(brut)); if (durable) localStorage.setItem(stock(lien), base64(brut)); } catch (e) { /* stockage refusé */ }
   }
-  function oublie() { try { sessionStorage.removeItem(STOCK); localStorage.removeItem(STOCK); } catch (e) { /* idem */ } }
+  function oublie(lien) { try { sessionStorage.removeItem(stock(lien)); localStorage.removeItem(stock(lien)); } catch (e) { /* idem */ } }
 
   var fichiers = {};
   function charge(lien) {
@@ -51,9 +58,9 @@
     boite.className = "verrou";
     boite.innerHTML =
       '<form method="dialog">' +
-      '<p class="verrou-titre"><i class="bi bi-lock-fill" aria-hidden="true"></i> Document protégé</p>' +
+      '<p class="verrou-titre"><i class="bi bi-lock-fill" aria-hidden="true"></i> <span></span></p>' +
       '<p class="verrou-doc"></p>' +
-      '<label for="verrou-mdp">Mot de passe communiqué en cours</label>' +
+      '<label for="verrou-mdp"></label>' +
       '<input id="verrou-mdp" type="password" autocomplete="current-password" required>' +
       '<label class="verrou-case"><input type="checkbox"> Se souvenir de moi sur cet appareil</label>' +
       '<p class="verrou-etat" role="status"></p>' +
@@ -74,7 +81,7 @@
       etat.textContent = "Déchiffrement…";
       charge(lien).then(function (tampon) {
         return cle(mdp, global.Verrou.sel(tampon)).then(function (brut) {
-          return dechiffre(tampon, brut).then(function (clair) { garde(brut, durable.checked); return clair; });
+          return dechiffre(tampon, brut).then(function (clair) { garde(lien, brut, durable.checked); return clair; });
         });
       }).then(function (clair) {
         etat.textContent = "";
@@ -88,6 +95,10 @@
   function demande(lien) {
     if (!boite) construit();
     lienCourant = lien;
+    var textes = TEXTES[lien.dataset.groupe || ""] || TEXTES[""];
+    boite.querySelector(".verrou-titre span").textContent = textes[0];
+    boite.querySelector("label[for=verrou-mdp]").textContent = textes[1];
+    boite.classList.toggle("verrou-enseignant", lien.dataset.groupe === "enseignant");
     boite.querySelector(".verrou-doc").textContent = lien.dataset.titre || lien.textContent.trim();
     etat.textContent = "";
     suite.hidden = true;
@@ -119,9 +130,9 @@
     var lien = e.target.closest && e.target.closest("a[data-verrou]");
     if (!lien) return;
     e.preventDefault();
-    var brut = cleGardee();
+    var brut = cleGardee(lien);
     if (!brut) { demande(lien); return; }
     charge(lien).then(function (tampon) { return dechiffre(tampon, brut); }).then(function (clair) { ouvre(lien, clair); },
-      function () { oublie(); demande(lien); });       // clé périmée (mot de passe changé) : on redemande
+      function () { oublie(lien); demande(lien); });       // clé périmée (mot de passe changé) : on redemande
   });
 })(typeof window !== "undefined" ? window : globalThis);
