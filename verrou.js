@@ -8,6 +8,8 @@
  * si la case est cochée), les ouvre tous. Un mot de passe faux se reconnaît à l'échec du déchiffrement.
  * Un lien qui porte data-groupe="enseignant" appartient au groupe des documents réservés à l'enseignant,
  * qui a son propre mot de passe : sa clé est gardée à part.
+ * Le mot de passe de l'enseignant ouvre aussi les documents du cours : leur lien porte alors data-passe, la clé
+ * du cours chiffrée avec celle de l'enseignant (même format, en base64 ; ./chiffrer.sh passe-partout).
  */
 (function (global) {
   "use strict";
@@ -41,6 +43,16 @@
     try { sessionStorage.setItem(stock(lien), base64(brut)); if (durable) localStorage.setItem(stock(lien), base64(brut)); } catch (e) { /* stockage refusé */ }
   }
   function oublie(lien) { try { sessionStorage.removeItem(stock(lien)); localStorage.removeItem(stock(lien)); } catch (e) { /* idem */ } }
+
+  // Clé du cours tirée du passe-partout du lien, à partir de la clé de l'enseignant.
+  function parPasse(lien, brutEns) { return dechiffre(octets(lien.dataset.passe), brutEns); }
+  var ENSEIGNANT = { dataset: { groupe: "enseignant" } };
+  // Clé utilisable sans rien demander : celle du groupe, sinon celle de l'enseignant à travers le passe-partout.
+  function cleDisponible(lien) {
+    var brut = cleGardee(lien), ens = !brut && lien.dataset.passe && cleGardee(ENSEIGNANT);
+    if (!ens) return Promise.resolve(brut);
+    return parPasse(lien, ens).catch(function () { return null; });
+  }
 
   var fichiers = {};
   function charge(lien) {
@@ -82,6 +94,12 @@
       charge(lien).then(function (tampon) {
         return cle(mdp, global.Verrou.sel(tampon)).then(function (brut) {
           return dechiffre(tampon, brut).then(function (clair) { garde(lien, brut, durable.checked); return clair; });
+        }).catch(function (err) {            // peut-être le mot de passe de l'enseignant
+          if (!lien.dataset.passe || !err || err.name !== "OperationError") throw err;
+          return cle(mdp, global.Verrou.sel(octets(lien.dataset.passe))).then(function (ens) {
+            return parPasse(lien, ens).then(function (brut) { return dechiffre(tampon, brut); })
+              .then(function (clair) { garde(ENSEIGNANT, ens, durable.checked); return clair; });
+          });
         });
       }).then(function (clair) {
         etat.textContent = "";
@@ -145,9 +163,10 @@
     var lien = e.target.closest && e.target.closest("a[data-verrou]");
     if (!lien || ("aller" in lien.dataset && (e.ctrlKey || e.metaKey || e.shiftKey))) return;
     e.preventDefault();
-    var brut = cleGardee(lien);
-    if (!brut) { demande(lien); return; }
-    charge(lien).then(function (tampon) { return dechiffre(tampon, brut); }).then(function (clair) { ouvre(lien, clair); },
-      function () { oublie(lien); demande(lien); });       // clé périmée (mot de passe changé) : on redemande
+    cleDisponible(lien).then(function (brut) {
+      if (!brut) { demande(lien); return; }
+      return charge(lien).then(function (tampon) { return dechiffre(tampon, brut); }).then(function (clair) { ouvre(lien, clair); },
+        function () { oublie(lien); demande(lien); });     // clé périmée (mot de passe changé) : on redemande
+    });
   });
 })(typeof window !== "undefined" ? window : globalThis);
