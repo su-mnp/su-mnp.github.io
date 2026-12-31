@@ -109,6 +109,7 @@
   // Ouvre le document déchiffré ; si le navigateur bloque la fenêtre, propose un lien dans la boîte.
   // Un lien de type application/json n'ouvre rien : il prévient la page, qui affiche le contenu déchiffré.
   function ouvre(lien, clair) {
+    if ("aller" in lien.dataset) { location.assign(lien.href); return true; }   // la page visée s'ouvre avec la clé gardée
     if (lien.dataset.type === "application/json") {
       lien.dispatchEvent(new CustomEvent("verrou:ouvert", { bubbles: true, detail: { texte: new TextDecoder().decode(clair) } }));
       return true;
@@ -142,7 +143,7 @@
 
   document.addEventListener("click", function (e) {
     var lien = e.target.closest && e.target.closest("a[data-verrou]");
-    if (!lien) return;
+    if (!lien || ("aller" in lien.dataset && (e.ctrlKey || e.metaKey || e.shiftKey))) return;
     e.preventDefault();
     var brut = cleGardee(lien);
     if (!brut) { demande(lien); return; }
