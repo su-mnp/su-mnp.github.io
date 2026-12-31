@@ -457,6 +457,8 @@ math:not([display="block"]) { white-space: nowrap; }
 /* Fiche d'un sujet */
 .num .ia { margin-left: .6rem; }
 h1 .ia { margin-left: .7rem; padding: .1rem .6rem; font-size: .8rem; vertical-align: .5em; }
+/* Étiquette « Liste provisoire » de la page des sujets. */
+.ia.provisoire { color: #8a4b00; background: #fff3dc; border-color: #e0a84a; }
 /* Figure fixe d'un sujet : sur une carte claire, pour rester lisible en mode sombre. */
 figure.illus { margin: 1.4rem 0 1.2rem; padding: 1rem 1rem .8rem; text-align: center; background: #ffffff;
   border: 1px solid var(--line); border-radius: 12px; }
