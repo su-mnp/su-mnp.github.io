@@ -79,6 +79,7 @@
 </article>
 
 
+
 <script type="application/json" id="donnees-sous-marin">{
  "T": 75,
  "T1": 25,
@@ -1924,6 +1925,7 @@
   }
  }
 }</script>
+
 <script>
 /* Animations des versions web (rapport 4.7, document d'instructions) : les calculs sont faits en amont (Python),
    ce script ne fait que dessiner les nuages enregistrés. */
@@ -3091,12 +3093,44 @@
     }, depart("sc"));
   }
 
+  // Fiche « Modèles de diffusion », prolongement : du bruit blanc aux envahisseurs, avec un score appris.
+  // d.trames : NT trames de G motifs de 64 pixels, octets dans [-lim, lim] ; d.defauts : pixels fautifs des
+  // motifs finals non valides (morceau détaché, ou pixel sans son miroir).
+  function envahisseurs(racine, d) {
+    const G = d.G, NL = d.NL, NC = d.NC, NT = d.NT, C = 9, E = 16, L = 720, H = NL * 8 * C + (NL + 1) * E;
+    const ctx = toile(racine, L, H, "Animation : vingt-quatre images de bruit blanc deviennent peu à peu des motifs en noir et blanc, à la manière de Space Invaders.");
+    legende(racine, [[`<rect x="7" y="1" width="12" height="12" fill="${COUL.encre}"/>`, "motif valide"],
+                     [`<rect x="7" y="1" width="12" height="12" fill="#9e9e9e"/><rect x="15" y="9" width="4" height="4" fill="${COUL.pf}"/>`,
+                      "motif non valide (morceau détaché en orange)"]]);
+    const tr = octets(d.trames), def = octets(d.defauts), nv = d.valides.reduce((a, b) => a + b, 0);
+    const gris = []; for (let i = 0; i < 256; i++) gris.push("rgb(" + i + "," + i + "," + i + ")");
+    lecteur(racine, NT, 6, function (s) {
+      const f = Math.min(Math.floor(s), NT - 1), e = Math.min(f + 1, NT - 1), u = s - f, fin = s >= NT - 1;
+      ctx.fillStyle = COUL.papier; ctx.fillRect(0, 0, L, H);
+      for (let g = 0; g < G; g++) {
+        const x0 = E + (g % NC) * (8 * C + E) + (L - NC * 8 * C - (NC + 1) * E) / 2, y0 = E + Math.floor(g / NC) * (8 * C + E);
+        for (let p = 0; p < 64; p++) {
+          const v = (mixe(tr[(f * G + g) * 64 + p], tr[(e * G + g) * 64 + p], u) / 127.5 - 1) * d.lim;      // état du pixel
+          if (fin) ctx.fillStyle = v <= 0 ? COUL.papier : d.valides[g] ? COUL.encre : def[g * 64 + p] ? COUL.pf : "#9e9e9e";
+          else ctx.fillStyle = gris[Math.round(255 * Math.max(0, Math.min(1, (1 - v) / 2)))];
+          ctx.fillRect(x0 + (p % 8) * C, y0 + Math.floor(p / 8) * C, C + 0.4, C + 0.4);
+        }
+        ctx.strokeStyle = COUL.filet; ctx.lineWidth = 1;
+        ctx.strokeRect(x0 - 0.5, y0 - 0.5, 8 * C + 1, 8 * C + 1);
+      }
+      const k = Math.round(d.K * (1 - f / (NT - 1))), t = d.temps[f];
+      return fin ? "Temps t = 0 : " + nv + " motifs valides sur " + G + "."
+        : "Encore " + k + " pas sur " + d.K + ", temps t = " + (t >= 0.095 ? fr(t, 2) : fr(t, 3)) + ".";
+    }, depart("inv"));
+  }
+
   function installe() {
     const scenes = [["anim-l63", "donnees-l63", lorenz63], ["anim-l96", "donnees-l96", lorenz96],
                     ["anim-sous-marin", "donnees-sous-marin", sousMarin], ["anim-parrep", "donnees-parrep", parrep],
                     ["anim-dechiffrement", "donnees-dechiffrement", dechiffrement], ["anim-ising", "donnees-ising", ising], ["anim-splitting", "donnees-splitting", splitting],
                     ["anim-restauration", "donnees-restauration", restauration], ["anim-dimension", "donnees-dimension", dimension],
-                    ["anim-flot", "donnees-flot", flot], ["anim-transport", "donnees-transport", transport], ["anim-score", "donnees-score", score]];
+                    ["anim-flot", "donnees-flot", flot], ["anim-transport", "donnees-transport", transport], ["anim-score", "donnees-score", score],
+                    ["anim-envahisseurs", "donnees-envahisseurs", envahisseurs]];
     for (const [id, idDonnees, construit] of scenes) {
       const fig = document.getElementById(id), d = lire(idDonnees);
       if (!fig || !d) continue;
