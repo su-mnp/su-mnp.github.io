@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MCMC augmenté par une loi de proposition apprise · Méthodes numériques probabilistes</title>
+  <title>MCMC et apprentissage automatique : sauter d’un mode à l’autre · Méthodes numériques probabilistes</title>
   <link rel="icon" type="image/png" href="https://su-mnp.github.io/img/favicon.png">
   <meta name="description" content="Voie projet du cours de méthodes numériques probabilistes — M2 Mathématiques de la modélisation, Sorbonne Université">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
@@ -37,7 +37,7 @@
   <main class="wrap">
     
 <p class="num">Sujet 12 <span class="ia">Assisté par IA</span></p>
-<h1>MCMC augmenté par une loi de proposition apprise</h1>
+<h1>MCMC et apprentissage automatique : sauter d’un mode à l’autre</h1>
 <article class="sujet">
 <p><strong>Contexte.</strong> Un algorithme de Metropolis à mouvements locaux reste piégé dans un mode de la loi cible. Gabrié, Rotskoff et Vanden-Eijnden lui ajoutent des mouvements <em>non locaux</em> : un état est proposé selon une loi de densité connue, indépendamment de l’état courant, puis accepté ou refusé. Cette loi est <em>apprise pendant la simulation</em>, à partir des positions de marcheurs qui évoluent en parallèle. Dans l’article, c’est un réseau de neurones inversible ; ici, un mélange de gaussiennes suffit.</p><p><strong>Travail demandé.</strong> Étendre l’algorithme de Metropolis aux lois à densité. Sur l’exemple de l’article (deux gaussiennes dans le plan, de poids <math><mn>1</mn><mi>/</mi><mn>3</mn></math> et <math><mn>2</mn><mi>/</mi><mn>3</mn></math>), mesurer la fréquence à laquelle des marcheurs locaux changent de mode. Programmer l’algorithme adaptatif, et comparer trois manières d’ajuster la loi de proposition : sur tous les marcheurs à chaque itération ; pendant une phase d’apprentissage seulement ; sur une moitié des marcheurs pour déplacer l’autre moitié. Laquelle est exacte, et pourquoi ? Mesurer le biais de chacune sur des exécutions indépendantes.</p><p><strong>Pour aller plus loin.</strong> Effet de la dimension ; comparaison avec le tempering parallèle ; modes non gaussiens, et flot normalisant.</p><figure class="anim" id="anim-flot"><div class="scene">Cette animation demande JavaScript.</div><figcaption>La loi cible (en gris) a deux modes courbés, de poids 1/3 et 2/3. En haut à gauche, un flot normalisant déforme peu à peu une gaussienne : les points bleus sont les images par le flot de 400 points fixes. Il est entraîné pendant la simulation sur les positions de 100 marcheurs, dont la moitié part de chaque mode, et sert à leur proposer des mouvements non locaux. Les marcheurs se répartissent alors selon les bons poids. Avec les mouvements locaux seuls, ils restent presque tous dans leur mode de départ. Une fois le flot figé, 81 % de ses propositions sont acceptées. Dans le sujet, un mélange de gaussiennes remplace le flot.</figcaption></figure>
 
