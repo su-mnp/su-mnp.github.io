@@ -56,27 +56,20 @@
 <p><a rel="external" href="https://opencode.ai">OpenCode</a> est un assistant de programmation libre. On lui écrit une demande, en français ou en anglais ; il lit les fichiers du dossier, propose des modifications et exécute des commandes. Il s’utilise dans un terminal, et il existe aussi en <a rel="external" href="https://opencode.ai/desktop">application de bureau</a>.</p>
 <p>OpenCode donne accès à des modèles gratuits, les seuls autorisés pour le projet. Les règles d’utilisation de l’IA sont sur la <a href="https://su-mnp.github.io/">page d’accueil</a> : en particulier, toute utilisation doit être indiquée.</p>
 <h3 id="installation">Installation</h3>
-<p>Pour ceux qui préfèrent une fenêtre à un terminal, l’<strong>application de bureau</strong> se télécharge sur <a rel="external" href="https://opencode.ai/desktop">opencode.ai/desktop</a>, pour Windows, macOS et Linux.</p>
-<p>Pour la version en terminal, sur macOS et Linux :</p>
-<pre><code>curl -fsSL https://opencode.ai/v2/install | bash
-</code></pre>
-<p>Sur Windows, dans PowerShell (la commande précédente n’y fonctionne pas) :</p>
-<pre><code>winget install --id Anomaly.OpenCode --exact
-</code></pre>
-<p>Sur tous les systèmes, si <a rel="external" href="https://nodejs.org/">Node.js</a> est installé :</p>
-<pre><code>npm install -g @opencode/cli
-</code></pre>
-<p>Les autres méthodes d’installation sont décrites dans la <a rel="external" href="https://opencode.ai/docs/">documentation d’OpenCode</a>.</p>
-<h3 id="premiers-pas">Premiers pas</h3>
-<p>Ouvrir un terminal dans le dossier du projet (dans VS Code : menu « Terminal », puis « Nouveau terminal ») et lancer :</p>
-<pre><code>opencode
-</code></pre>
-<p>Écrire sa demande, puis appuyer sur <kbd>Entrée</kbd>. OpenCode travaille dans le dossier où il a été lancé : il n’y voit que les fichiers de ce dossier.</p>
 <ul>
-<li>Taper <code>@</code> pour chercher un fichier et le joindre à la demande, par exemple <code>Explique @metropolis.py</code>.</li>
-<li>Taper <code>/</code> pour afficher la liste des commandes.</li>
+<li><strong>Application de bureau</strong> (Windows, macOS, Linux) : <a rel="external" href="https://opencode.ai/desktop">opencode.ai/desktop</a>.</li>
+<li><strong>Version en terminal</strong> : <a rel="external" href="https://opencode.ai/docs/#cli">opencode.ai/docs</a>.</li>
 </ul>
-<h3 id="commandes-utiles">Commandes utiles</h3>
+<h3 id="premiers-pas-avec-l-application-de-bureau">Premiers pas avec l’application de bureau</h3>
+<p><strong>1. Ouvrir un projet.</strong> Un projet est un dossier de l’ordinateur. Sur l’écran d’accueil, cliquer sur l’icône de dossier à droite de « Projets », choisir le dossier du projet, puis cliquer sur « Nouvelle session ».</p>
+<figure class="illus capture"><img src="/img/opencode/projet.png" width="1250" height="345" loading="lazy" alt="Écran d'accueil d'OpenCode : la liste des projets, l'icône pour en ajouter un, et le bouton Nouvelle session"><figcaption>L’icône entourée ajoute un projet. Ici, le dossier <code>projet-mnp</code> vient d’être ajouté.</figcaption></figure>
+<p><strong>2. Choisir le modèle.</strong> Cliquer sur le nom du modèle, sous la zone de saisie. Prendre un modèle marqué « Gratuit » : aucun compte n’est nécessaire. La liste change souvent.</p>
+<figure class="illus capture"><img src="/img/opencode/modele.png" width="640" height="672" loading="lazy" alt="Fenêtre Sélectionner un modèle : dix modèles portant la mention Gratuit"><figcaption>Les modèles gratuits proposés fin décembre 2026.</figcaption></figure>
+<p><strong>3. Écrire sa demande</strong>, puis appuyer sur <kbd>Entrée</kbd>. Taper <code>@</code> pour joindre un fichier du projet, et <code>/</code> pour afficher les commandes. Le menu à droite du modèle règle l’effort de raisonnement, quand le modèle le permet.</p>
+<figure class="illus capture"><img src="/img/opencode/demande.png" width="1400" height="290" loading="lazy" alt="Zone de saisie contenant la demande : Explique @metropolis.py en trois phrases"><figcaption>Une demande qui joint le fichier <code>metropolis.py</code>. En dessous, le modèle et le projet en cours.</figcaption></figure>
+<h3 id="premiers-pas-dans-un-terminal">Premiers pas dans un terminal</h3>
+<p>Ouvrir un terminal dans le dossier du projet (dans VS Code : menu « Terminal », puis « Nouveau terminal »), lancer <code>opencode</code>, écrire sa demande et appuyer sur <kbd>Entrée</kbd>. Les touches <code>@</code> et <code>/</code> jouent le même rôle que dans l’application.</p>
+<h3 id="commandes-utiles-dans-le-terminal">Commandes utiles dans le terminal</h3>
 <ul>
 <li><strong><code>/models</code></strong> : choisir le modèle de la session en cours. La liste se filtre en tapant quelques lettres ; les modèles gratuits portent la mention « Free ». Raccourci : <kbd>Ctrl</kbd>+<kbd>X</kbd> puis <kbd>M</kbd>.</li>
 <li><strong><code>/resume</code></strong> : reprendre une conversation précédente, choisie dans la liste des sessions. La commande s’appelle aussi <code>/sessions</code>. Depuis le terminal, <code>opencode --continue</code> reprend directement la dernière session.</li>
@@ -85,7 +78,7 @@
 <li><strong><code>/undo</code></strong> : annuler la dernière demande et les modifications de fichiers qui l’ont suivie ; <code>/redo</code> les rétablit.</li>
 <li><strong><code>/exit</code></strong> : quitter OpenCode.</li>
 </ul>
-<p>Ces commandes ont été vérifiées avec la version 2.4 d’OpenCode (décembre 2026) ; elles peuvent changer d’une version à l’autre.</p>
+<p>Ces commandes ont été vérifiées avec la version 2.4 d’OpenCode en terminal, et les captures d’écran faites avec la version 2.0 de l’application (décembre 2026) ; l’une et l’autre peuvent changer.</p>
 
 </div>
 
